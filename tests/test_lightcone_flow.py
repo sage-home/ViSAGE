@@ -187,7 +187,10 @@ def test_lc_scan_offers_load_existing(tmp_path, monkeypatch):
     info = c._st.wiz_mode_info
     assert c._st.wiz_view == "mode"
     assert "act:sagelightcone:load" in [a["value"] for a in info["actions"]]
-    assert {"text": f"{len(found)} lightcones", "ok": True} in info["chips"]
+    assert {
+        "text": f"{len(found)} lightcone{'' if len(found) == 1 else 's'}",
+        "ok": True,
+    } in info["chips"]
 
     asyncio.run(c._step_lc_load())
     vals = [ch["value"] for ch in c._st.wiz_choices]

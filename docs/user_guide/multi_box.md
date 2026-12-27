@@ -2,9 +2,15 @@
 
 ViSAGE can display two or more SAGE models side by side in a single view, each rendered as an independent simulation box.
 
+![Two mini-Millennium models side by side: millennium (left, active) and millennium_vanilla (right), with the box strip along the bottom.](../images/multibox.jpg)
+*Two mini-Millennium models side by side: millennium (left, active) and millennium_vanilla (right), with the box strip along the bottom.*
+
 ## Loading a second box
 
 Open the ViSAGE menu (the logo, top left). Under **Side by side**, click a model (shown as "⊞ name"). The menu lists the other `.par` files found next to yours (or in `--par-dir`). The new box appears to the right of the existing one, along +x with a small gap. Repeat to add more boxes (up to four is practical). From the command line, `--side-by-side NAME` does the same.
+
+![The ViSAGE menu: Launch Mode, session models, then the models found for the Models, Overlays and Side by side sections.](../images/launch_menu.jpg)
+*The ViSAGE menu: Launch Mode, session models, then the models found for the Models, Overlays and Side by side sections.*
 
 ## The box strip
 

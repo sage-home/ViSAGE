@@ -727,8 +727,10 @@ class Scene:
         self._focus_region = None
         for m in self._models.values():
             m.halo_layer.set_mask(None)
-            m.galaxy_layer.set_outside(None)
-            m.galaxy_layer.set_mask(None)
+            for gl in (m.galaxy_layer, getattr(m, "sed_layer", None)):
+                if gl is not None:
+                    gl.set_outside(None)
+                    gl.set_mask(None)
         self._refit_clipping()
 
     def _refit_clipping(self) -> None:
@@ -742,6 +744,26 @@ class Scene:
             pass
 
     def _apply_focus_masks_for_layer(
+        self,
+        halo_layer: HaloLayer,
+        gal_layer: GalaxyLayer,
+        halo_pos: np.ndarray,
+        gal_pos: np.ndarray,
+    ) -> None:
+        self._apply_focus_masks_inner(halo_layer, gal_layer, halo_pos, gal_pos)
+        self._mirror_focus_to_sed(gal_layer)
+
+    def _mirror_focus_to_sed(self, gal_layer: GalaxyLayer) -> None:
+        """A lightcone draws its photometry on a second galaxy layer; Focus,
+        Isolate and HD hide or dim the same galaxies there, or a hidden
+        galaxy's photometry glow stays (in HD, filling the view)."""
+        for m in self._models.values():
+            sed = getattr(m, "sed_layer", None)
+            if sed is not None and m.galaxy_layer is gal_layer:
+                sed.set_outside(gal_layer._outside)
+                sed.set_focus_mask(gal_layer._focus_mask)
+
+    def _apply_focus_masks_inner(
         self,
         halo_layer: HaloLayer,
         gal_layer: GalaxyLayer,

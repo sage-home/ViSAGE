@@ -269,7 +269,7 @@ Full documentation at [mbradley1985.github.io/ViSAGE](https://mbradley1985.githu
 
 ## Tabs at a glance
 
-The tabs sit on the **icon rail** at the right edge of the view; click one to open its panel, and click it again to close it. When multiple boxes are loaded a **box strip** appears at the bottom of the viewport. Click any box to make it active (cyan label). All tab controls then target that box.
+The tabs sit on the **icon rail** at the right edge of the view; click one to open its panel, and click it again to close it. When multiple boxes are loaded a **box strip** appears at the bottom of the viewport. Click any box to make it active (highlighted in cyan in the strip; its name under the box turns green). All tab controls then target that box.
 
 | Tab | Purpose |
 |---|---|
@@ -352,10 +352,12 @@ Below the tabs, the rail holds **Go**, **Info**, **Focus**, **Isolate** and **Bo
 - Load two or more SAGE models side-by-side in a single viewport from the **Side by side** section of the Launch menu
 - Each box is fully independent: its own snapshot, filters, colormaps, opacity, and visibility settings
 - A box strip at the bottom of the viewport shows all loaded boxes; click any box label to make it active — every tab (Structure, Filters, Regions, Console, …) then controls that box
-- Active box label is **cyan**; idle boxes are **grey**
+- The active box is highlighted in **cyan** in the box strip and its name under the box is **green**; idle boxes are **grey**
 - Play, step, and the snapshot slider advance only the active box's snapshot
 - Rotation is disabled in multi-box mode (all boxes share one camera; independent rotation is not supported)
 - CLR button in the box strip resets that box to its defaults without affecting others
+
+![Side by side](https://raw.githubusercontent.com/MBradley1985/ViSAGE/main/docs/images/multibox.jpg)
 
 ### Multi-model (overlays)
 - Auto-scans `<sage_root>/output/` for SAGE model subfolders
