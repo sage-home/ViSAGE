@@ -109,3 +109,4 @@ nav:
       - Changelog: project/changelog.md
       - Contributing: project/contributing.md
       - Testing each mode: project/testing.md
+      - Story Mode design: project/story_mode_design.md

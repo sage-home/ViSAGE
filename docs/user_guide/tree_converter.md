@@ -38,13 +38,14 @@ needs one of the AI assistant command-line tools the converter supports
 - **Their format:** one card per format the converter knows, read from its
   format database. A card marked *matches the files* is the guess.
 - **Write them as:** SAGE HDF5 or SAGE binary (SAGE26's `lhalo_hdf5` or
-  `lhalo_binary`), **Split over** one file or several, and **How much**:
+  `lhalo_binary`), **Split over** 1, 2, 4, 8 or 16 files, and **How much**:
   **Every tree**, or **Quick test** (the first 100, to check it works).
 - **All settings** adds the simulation's cosmology, box size and particle
   mass. Left blank, the converter takes them from the files where it can.
 
 **Name** is the conversion's name: the trees are written as
-`<name>_STC.N.hdf5` in `output/visage/<name>/` inside the checkout, with the
+`<name>_STC.N.hdf5` (SAGE binary: `<name>_STC.N`) in `output/visage/<name>/`
+inside the checkout, with the
 job file beside them. A conversion of the same name replaces the old one.
 **Convert** shows its progress and, when done, the files written.
 
@@ -72,11 +73,13 @@ available on the machine, the assistant refuses to start.
 When the session ends, ViSAGE lists the trees written (`output/<name>_STC.*`
 in the checkout) and any new format the converter added to its database. A
 new format is in your checkout but not committed. Commit it to the fork to
-keep it, and the next time it's a card in the form.
+keep it, and the next time it's a card in the form. **Run SAGE26 on these
+trees** isn't offered after this route: write a `.par` for them by hand, or
+convert them again from the form once their format is a card.
 
 ## Running SAGE26 on the trees
 
-After a conversion, **Run SAGE26 on these trees** writes a `.par` of the
+After a conversion from the form, **Run SAGE26 on these trees** writes a `.par` of the
 conversion's name in SAGE26's `input/`, from SAGE26's `millennium.par` with
 the simulation put in:
 
@@ -87,6 +90,7 @@ the simulation put in:
 | `PartMass` | the trees' own header (SAGE26 checks it against the file) |
 | `FileWithSnapList`, `LastSnapShotNr` | a scale-factor list beside the trees, Gadget-4's `TreeTimes`, or read from Consistent Trees files |
 | `NumOutputs` | `-1`: every snapshot (the template's list is its own simulation's) |
+| `OutputDir` | `output/<name>/` |
 | `Omega`, `OmegaLambda`, `Hubble_h`, `BoxSize` | what you set in the converter's All settings |
 
 SAGE26's setup then opens on it. Anything the converter couldn't know is

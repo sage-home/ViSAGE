@@ -65,8 +65,17 @@ import pyvista as pv
 cfg = parse_par("input/millennium.par")
 snap_table = SnapshotTable(cfg.snap_list_path)
 
-halos = load_halo_snapshot(cfg.tree_dir, cfg.tree_name, snap_num=63)
-galaxies = load_galaxy_snapshot(cfg.hdf5_path, snap_num=63)
+halos = load_halo_snapshot(
+    cfg.tree_dir,
+    cfg.tree_name,
+    snap_num=63,
+    first_file=cfg.first_file,
+    last_file=cfg.last_file,
+    hubble_h=cfg.hubble_h,
+    box_size=cfg.box_size,
+    tree_type=cfg.tree_type,
+)
+galaxies = load_galaxy_snapshot(cfg.hdf5_path, snap_num=63, hubble_h=cfg.hubble_h)
 
 pl = pv.Plotter(off_screen=True)
 pl.add_points(halos.positions, color="cyan", opacity=0.02, point_size=3)

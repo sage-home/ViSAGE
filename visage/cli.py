@@ -29,8 +29,8 @@ def build_parser() -> argparse.ArgumentParser:
         default=[],
         metavar="NAME",
         help=(
-            "Open this model beside the first, as the Launch menu's +SBS "
-            "does (Multi-box). Repeat for more; names as the menu lists them."
+            "Open this model beside the first, as the ViSAGE menu's Side "
+            "by side section does (Multi-box). Repeat for more; names as the menu lists them."
         ),
     )
     p.add_argument(
@@ -72,8 +72,9 @@ def build_parser() -> argparse.ArgumentParser:
         default=system.default_workers(),
         metavar="N",
         help=(
-            "Worker threads for parallel halo loading (default: the CPUs "
-            "this process may use, minus one)"
+            "Worker threads for parallel halo loading (default: up to 4 "
+            "on a desktop, keeping one CPU free; every CPU of a Slurm job "
+            "or with VISAGE_CPUS set)"
         ),
     )
     p.add_argument(

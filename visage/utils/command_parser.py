@@ -65,7 +65,7 @@ Inspection:
 Layer controls:
   halo opacity X  /  galaxy opacity X
   colour halo by mvir|rvir|vvir
-  colour galaxy by stellar_mass|sfr|ssfr|cold_gas|bt|bh_mass|ics_mass|age|density|type|structure
+  colour galaxy by stellar_mass|sfr|ssfr|cold_gas|bt|bh_mass|ics_mass|age|type|structure
   halo colormap NAME  /  galaxy colormap NAME
 
 Models:
@@ -85,7 +85,6 @@ _GAL_MODES = {
     "bh_mass",
     "ics_mass",
     "age",
-    "density",
     "type",
     "structure",
 }

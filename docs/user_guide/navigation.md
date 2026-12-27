@@ -10,7 +10,20 @@ PyVista's standard trackball controls apply inside the render window:
 | Right drag / scroll | Zoom |
 | Middle drag (or Shift + left drag) | Pan |
 | **Double-click** | Select the galaxy under the cursor (the most massive one, if several) — on any tab, and inside HD |
-| Single click | Nothing — pure camera interaction (no selection state change) |
+| Single click | Nothing — pure camera interaction (no selection state change). With boxes side by side, it makes the clicked box active |
+
+### Keyboard flying
+
+Hold a key to fly the camera that way; let go to stop. The keys do nothing while you are typing in a field.
+
+| Key | Direction |
+|---|---|
+| `W` / `↑` | Forward |
+| `S` / `↓` | Back |
+| `A` / `←` | Left |
+| `D` / `→` | Right |
+| `Q` | Up |
+| `E` | Down |
 
 ## View controls
 
@@ -18,7 +31,7 @@ These work no matter which tab is active. **HD** and **Reset** are in the top ba
 
 | Button | Action |
 |---|---|
-| Reset | Puts everything back to default and shows the whole run |
+| Reset | Puts everything back to default, except the snapshot, and shows the whole run |
 | HD | Detailed 3D model of the selection and its group — see [HD Mode](hd_mode.md) |
 | Go | Flies to the selection: the galaxy, or in halo context its halo and group |
 | Info | Opens or closes the selection card |
@@ -36,6 +49,9 @@ The Console also selects (`go to halo 42` selects that halo's central), and so d
 
 The rail's **Info** button opens the card:
 
+![The card of mini-Millennium's richest cluster in Halo + group context: the central's properties, then the group's.](../images/selection_card.jpg)
+*The card of mini-Millennium's richest cluster in Halo + group context: the central's properties, then the group's.*
+
 | Part | What it does |
 |---|---|
 | Galaxy / Halo + group | What the actions apply to: the galaxy, or its host halo with the whole group |
@@ -47,9 +63,11 @@ The rail's **Info** button opens the card:
 | ☆ | Up to the group's central |
 | Nearest | Hop to the nearest galaxy and fly there; amber rings mark the next nearest (the next hop larger). Hopping again carries on to the nearest not yet visited, so it never bounces back |
 | Zoom 3 / 5 / 10 | Fly in at that radius (h⁻¹ Mpc), with focus |
-| Clear / Show indicator | Rings off or on. The galaxy stays selected, and the choice holds through HD, Gas and new selections |
+| Hide / Show indicators | Rings off or on. The galaxy stays selected, and the choice holds through HD, Gas and new selections |
 | Host halo · Go to halo | The halo the central sits on, and a flight to it |
 | Properties | Key properties; **All properties** lists every field (Approximate age needs SAGE's full star-formation histories, `SaveFullSFH 1`) |
+| Radial profile, Rotation | Shown when the run has disc sizes (Rotation also needs `DiscVcirc`): the galaxy's radial profile, and its stars and gas as line-of-sight velocity maps |
+| History | In **Halo + group** context: the halo's past |
 | Group | Every member (central first); click one to select it and fly there |
 
 ### Keys
@@ -62,13 +80,19 @@ The rail's **Info** button opens the card:
 | `B` / `Shift+B` | Back / forward |
 | `Esc` | Cancel an HD build, or leave HD |
 
+The selection keys work only while something is selected.
+
 ## Big boxes: Draw a sample
 
-A box with more than 4 M galaxies and haloes in a snapshot opens with **Draw a sample** (Structure tab) ticked: every galaxy and halo near the camera is drawn and a thinner sample further away, each kept one enlarged to stand for the ones it replaces, so the view's brightness matches the full one. The sample is chosen again whenever the view comes to rest, and the note under the checkbox says how many are drawn. The budget is 2 M of each on a GPU and 50 k when drawing on the CPU (an HPC node without a GPU). Untick it to draw everything; screenshots, recordings, plots and exports always use every galaxy.
+A box with more than 4 M galaxies and haloes in its biggest snapshot opens with **Draw a sample** (Structure tab) ticked: every galaxy and halo near the camera is drawn and a thinner sample further away, each kept one enlarged to stand for the ones it replaces, so the view's brightness matches the full one. The sample is chosen again whenever the view comes to rest, and the note under the checkbox says how many are drawn. It starts at 2 M of each on a GPU and 50 k when drawing on the CPU (an HPC node without a GPU), then adjusts to keep the view near 30 frames a second. Untick it to draw everything; screenshots, recordings, plots and exports always use every galaxy. While it is on, Record's Capture is set to **View only**.
 
 ## Environment filter and Find
 
-The **Environment filter** at the end of the Structure tab shows only galaxies in the ticked environments, as Van Kempen et al. (2024) classify galaxies in 2dFGRS and GAMA:
+The **Environment** filter at the end of the Structure tab shows only galaxies in the ticked environments, as Van Kempen et al. (2024) classify galaxies in 2dFGRS and GAMA:
+
+![The Filters tab: the halo and galaxy dials, the type menus, and Find listing the richest groups and clusters.](../images/filters.jpg)
+*The Filters tab: the halo and galaxy dials, the type menus, and Find listing the richest groups and clusters.*
+
 
 - **Clusters:** host halo of at least 10¹⁴ M☉ (Kravtsov & Borgani 2012).
 - **Groups:** FOF groups with at least three members of 10⁹ M☉ or more of stars; the selection card gives their membership bin (3–5, 6–9, 10–19, 20–39, 40+).
@@ -77,7 +101,7 @@ The **Environment filter** at the end of the Structure tab shows only galaxies i
 
 A galaxy shows if it is in any ticked environment. The member mass is fixed, so classes don't change with the resolution cut.
 
-**Find**, at the end of the Filters tab, lists galaxies worth a look in the current snapshot. Pick a preset, then click a result to select it and fly there. The presets are:
+**Find**, at the end of the Filters tab, lists up to 15 galaxies worth a look in the current snapshot. Pick a preset, then click a result to select it and fly there. **Galaxy ID**, first in the menu, takes a GalaxyIndex: type it and press **Go**. The presets are:
 
 - most massive galaxies;
 - richest groups and clusters;
@@ -104,7 +128,7 @@ The **Track** icon on the rail follows the selected galaxy, or its whole halo, t
 
 1. **Choose what to follow:** **Galaxy** or **Whole halo**. A galaxy that merges carries on with the galaxy it merged into, and the view says so.
 2. **Choose snapshots:** **From** and **To**.
-3. **Choose framing:** **Galaxy**, **Surroundings** or **Whole box**, and a zoom.
+3. **Choose framing:** **Galaxy**, **Surroundings** or **Whole box**, and a zoom (Keep, 3, 5, 10 or 20 h⁻¹ Mpc).
 
 The switches:
 
@@ -117,34 +141,15 @@ The switches:
 
 ## Regions tab
 
+![A 10 h⁻¹ Mpc sphere at the box centre, with its drag handle and the live count.](../images/regions.jpg)
+*A 10 h⁻¹ Mpc sphere at the box centre, with its drag handle and the live count.*
+
 Pick a **Sphere**, **Box** or **Slice**. What is on the tab is the active region: the count below it, and **Active region** in Plotting and Export, all use it. In a periodic box, regions wrap around the edges.
 
-- **Fit sphere to view** and **Fit box to view** centre the shape on the view and size it to what the view shows. Pressing Enter in a field is the same as **Go**.
+- **Fit sphere to view** and **Fit box to view** centre the shape on the view and size it to what the view shows. **Centre on view** and **Centre on galaxy** move it without resizing. A box can also be typed as min and max (**Enter min and max**). Pressing Enter in a field is the same as **Go**.
 - **Go** isolates the region and frames it; **Clear** puts the view back. **Dim outside the region** dims the galaxies outside it (haloes outside are still hidden).
-- **Create sphere**, **Create box** and **Create slice** show it in the view: drag the move icon at its centre to move it, a box's face or a sphere's rim to size it. What you drag lights up. A slice moves along its direction, and its thickness is set on the tab.
-- **Slice:** pick an axis or the current view, then set the position and thickness. **Animate through the volume** moves it through the volume.
-- **Save** keeps a region with its model. Click a saved name to bring it back.
+- **Create sphere**, **Create box** and **Create slice** show it in the view (the button then reads **Remove …**): drag the move icon at its centre to move it, a box's face or a sphere's rim to size it. What you drag lights up. A slice moves along its direction, and its thickness is set on the tab.
+- **Slice:** pick an axis (X, Y, Z) or **Camera**, then set the position and thickness. **Animate through the volume** moves it through the volume; **Look along slice** turns the view to face it.
+- **Save** keeps a region with its model. Click a saved name to bring it back, or × to delete it.
 
-Box mode and Lightcone Mode have the same tab. A lightcone also has a **Photometry** tab: see [Lightcone Mode → Synthetic photometry](lightcone.md#synthetic-photometry-sed).
-
-## Cam (camera bookmarks)
-
-| Control | Action |
-|---|---|
-| Label + Save | Save the current camera position with a name |
-| Bookmarks dropdown + Go | Restore a saved camera position |
-| 🗑 | Delete the selected bookmark |
-
-## Programmatic navigation (Python API)
-
-```python
-from visage.scene.camera import CameraController
-
-# After scene is created:
-scene.camera.go_to_coords(30.0, 30.0, 30.0, distance=10.0)
-scene.camera.go_to_halo(42)
-scene.camera.zoom_to_box(0, 30, 0, 30, 0, 30)
-scene.camera.zoom_to_radius(center=(31.25, 31.25, 31.25), radius=10.0)
-scene.camera.reset()
-scene.camera.go_to_box_center()
-```
+Box mode and Lightcone Mode have the same tab. A lightcone, and a box whose run has SAGE26's SED files, also has a **Photometry** tab: see [Lightcone Mode → Synthetic photometry](lightcone.md#synthetic-photometry-sed).

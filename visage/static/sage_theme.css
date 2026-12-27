@@ -784,6 +784,14 @@ body,
     border-radius: 0 !important;
 }
 
+/* A multi-select with chips (Bands) grows a row per line of chips, so the
+   chips never spill over what sits below it. */
+.sage-panel .v-select--chips .v-field,
+.sage-panel .v-select--chips .v-field:hover,
+.sage-panel .v-select--chips .v-field--focused {
+    height: auto !important;
+}
+
 .sage-panel .v-select .v-field__overlay {
     opacity: 0 !important;
 }

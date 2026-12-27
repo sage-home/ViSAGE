@@ -274,7 +274,7 @@ _HALO_CB = {
 
 _GAL_CB = {
     "stellar_mass": ("M*", "10^8", "10^12.5 Msun"),
-    "ssfr": ("sSFR", "10^-14", "10^-6 yr^-1"),
+    "ssfr": ("sSFR", "10^-14", "10^-8 yr^-1"),
     "sfr": ("SFR", "10^-3", "10^2 Msun yr^-1"),
     "cold_gas": ("Mgas", "10^7", "10^11.5 Msun"),
     "bt": ("B/T", "0", "1"),

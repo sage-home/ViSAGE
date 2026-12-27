@@ -3,15 +3,35 @@
 ## Requirements
 
 - Python >= 3.11, on macOS, Linux or Windows
-- A SAGE26 or SAGEswarm output directory (HDF5 format) and merger trees (lhalo_binary or lhalo_hdf5), **or** a LightSAGE `cli_lightcone` HDF5 lightcone output
+- A SAGE26 or SAGEswarm output directory (HDF5 format) and its merger trees, **or** a LightSAGE `cli_lightcone` HDF5 lightcone output. Launch Mode can install and run SAGE26 for you, and its Tree converter turns other halo finders' trees into ones SAGE26 reads.
 
-## From source (recommended until PyPI release)
+## PyPI (recommended)
+
+```bash
+pip install sage-viewer
+```
+
+After install, `visage` is available as a command.
+
+## Optional: AI assistants
+
+To let an AI assistant drive ViSAGE (`visage --mcp`), add the `ai` extra:
+
+```bash
+pip install "sage-viewer[ai]"
+```
+
+See [AI Assistants](../user_guide/ai_assistants.md).
+
+## From source (for development)
 
 ```bash
 git clone https://github.com/MBradley1985/ViSAGE
 cd ViSAGE
 pip install -e ".[dev]"
 ```
+
+The `dev` extra adds the test, lint and docs tools.
 
 ## Optional: observing a lightcone's light
 
@@ -108,17 +128,19 @@ ViSAGE sizes itself to the machine on every platform, and prints what it
 found at startup:
 
 ```text
-System   : Windows 11 (AMD64) · 16 CPUs (15 workers) · 31.8 GB RAM (cache 15.9 GB)
-GPU      : NVIDIA GeForce RTX 4060 Laptop GPU/PCIe/SSE2 (OpenGL 4.6.0)
+System   : macOS 27.2 (arm64) · 10 CPUs (4 workers) · 16.0 GB RAM (cache 2.5 GB)
+Memory   : 4 GB cap (snapshots 2.5 GB, drawing 0.5 GB, program ~1 GB)
 ```
 
-- **CPUs:** halo loading uses every CPU this process may run on, minus one.
-  On a cluster that means the job's allocation, not the whole node.
+- **CPUs:** on a desktop or laptop, parallel work uses up to 4 CPUs and
+  keeps one free, so the machine stays usable (`VISAGE_CPUS` or `--n-jobs`
+  changes it). On a cluster it uses every CPU of the job's allocation, not
+  the whole node.
 - **Memory:** ViSAGE stays within 4 GB in all (`--memory-gb` to change it).
   Inside a Slurm job the cap is 85% of the job's memory. A box that needs
   more than the cap is refused with how much it needs; run
   `visage --prepare --par run.par` once as a batch job for big boxes.
-- **GPU:** the line above names the GPU that actually renders. If OpenGL has
+- **GPU:** after the first frame a `GPU :` line names the GPU that actually renders. If OpenGL has
   fallen back to the CPU (Remote Desktop, a virtual machine, a missing
   driver), the viewer shows a warning. On a Windows laptop with integrated
   and discrete graphics, ViSAGE sets the Windows "High performance" graphics
@@ -127,16 +149,19 @@ GPU      : NVIDIA GeForce RTX 4060 Laptop GPU/PCIe/SSE2 (OpenGL 4.6.0)
 
 ## Remote / HPC installation
 
-One script does everything on a Slurm cluster, with no display needed:
+One script does everything on a Slurm cluster, with no display needed. It is
+in a clone of the ViSAGE repo (it is not part of the PyPI package):
 
 ```bash
+git clone https://github.com/MBradley1985/ViSAGE
+cd ViSAGE
 ./visage-hpc.sh
 ```
 
 The first time, it finds Python 3.11+ (loading your site's Python module
 where it knows it, or `PYTHON=/path/to/python3`), makes a venv and installs
 ViSAGE into it (editable, so `git pull` updates it), and asks where SAGE26
-and LightSAGE live. Jobs use your default Slurm account and partition; to
+and LightSAGE live (kept in `~/.config/visage/hpc.json`). Jobs use your default Slurm account and partition; to
 choose others, set them before running it (sbatch reads these itself):
 
 ```bash
@@ -213,8 +238,13 @@ snapshot):
 | trame-vuetify | Vuetify 3 UI components |
 | h5py | Reads SAGE HDF5 galaxy output |
 | numpy | Array operations |
-| scipy | KDE density computation, KDTree navigation |
-| joblib | Parallel halo file loading |
+| scipy | KD-trees and spatial queries |
+| pillow | Fast JPEG encoding of the frames sent to the browser |
+| psutil | Reads the memory ViSAGE and its child processes use (the memory cap) |
+| pyyaml | MIMIC's parameter files |
+| matplotlib | Plotting tab; SAGE26's plotting scripts in the Console |
+| pandas | SAGE26's plotting scripts and SAGEswarm in the Console |
 | pywinpty | *Windows only* — real terminal for Launch Mode and the Console |
 | imageio-ffmpeg | *Windows only* — bundled ffmpeg for MOV recording |
 | astropy | *Optional* (`[sed]`) — observing a lightcone's light (photometry, mock images, spectra) |
+| mcp | *Optional* (`[ai]`) — AI assistants driving ViSAGE (`visage --mcp`) |

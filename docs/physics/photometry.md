@@ -18,6 +18,31 @@ ViSAGE makes no galaxy light of its own, so nothing falls back. A run with `Ment
 | Absolute magnitudes | SAGE26's own `Mag_*` (rest frame, at 10 pc), as LightSAGE carries them: ViSAGE makes none. A band SAGE26 didn't compute is added to SAGE26's band list. |
 | Filter curves | Mentari's, as SAGE26 packs them, wherever Mentari has the band, so a band observed at z = 0 is SAGE26's own `Mag_*` (exactly: ViSAGE takes SAGE26's spectra in Mentari's L☉, 3.839 × 10³³ erg/s); FSPS's (Conroy, Gunn & White 2009) for the rest (LSST, Euclid, Roman, JWST F150W), and KiDS's from the SVO. All shipped with ViSAGE. The flux and the filter's normalisation are integrated on the same samples of the spectrum, as Mentari does, so the few points SAGE26's spectra have across a far-infrared band don't bias the magnitudes. |
 
+## Surveys
+
+LightSAGE's setup page (**Observe it with**) offers these filter sets, each
+ticking every filter in it (`visage/sed/filters.py`). Any filter ViSAGE
+knows can also be passed to `python -m visage.sed.photometry --bands`.
+
+| Survey | Filters | On by default |
+|---|---|---|
+| GALEX | FUV, NUV | yes |
+| SDSS | u, g, r, i, z | yes |
+| 2MASS | J, H, Ks | yes |
+| WISE | W1, W2, W3, W4 | yes |
+| KiDS (VST OmegaCAM) | u, g, r, i | no |
+| DES / DESI Legacy (DECam) | g, r, i, z, Y | no |
+| Pan-STARRS1 | g, r, i, z, y | no |
+| Rubin LSST | u, g, r, i, z, y | no |
+| Euclid | VIS, Y, J, H | no |
+| Roman | F062, F087, F106, F129, F158, F184 | no |
+| JWST NIRCam | F070W, F090W, F115W, F150W, F200W, F277W, F356W, F444W | no |
+| HST ACS/WFC3 | F435W, F606W, F814W, F125W, F160W | no |
+| VISTA | Y, J, H, Ks | no |
+| UKIDSS / WFCAM | Z, Y, J, H, K | no |
+| Spitzer | IRAC 1–4, MIPS 24 µm | no |
+| Herschel | PACS 70, 100, 160 µm; SPIRE 250, 350, 500 µm | no |
+
 ## Resolved discs, the fibre and the HI line
 
 With `DarkSAGEMode`, `AnnulusLight_<band>` holds each annulus's share of the disc's light in that band: SAGE26's `SpectrumYoung` (stars under 10 Myr) placed by `DiscSFR` and its `SpectrumOld` by `DiscStars`, each through the dust as Mentari dims them (the young behind their birth clouds and the diffuse ISM, the old behind the ISM; Charlot & Fall 2000); without them every band is shared by the stars. Together, `SpectrumYoung` + `SpectrumOld` are the stars alone, which the spectrum view shows beside the light through the dust. `FibreLight` is the share of the stars' light inside a 3 arcsec fibre, and `W50_HI` the width of the HI line at half its peak as inclined: each annulus's HI at its circular speed. `CosInclination` is the angle between the galaxy's spin and the line of sight (for the HI line and the pictures; SAGE26's dust draws its own).
@@ -53,7 +78,7 @@ Depths are those of the mock-image table below, plus SDSS *u* 22.0, *z* 20.5 (Ab
 - **r50 and μ50:** the radius holding half that flux, and the mean surface brightness inside it.
 - **Fibre magnitude:** the flux inside the fibre (3″ for SDSS, 2″ for GAMA's).
 
-Apertures are set in the detection band and used in every band. Selections add the survey's noise and its published cuts: the SDSS Main Galaxy Sample, 14.5 < *r* ≤ 17.77 and μ<sub>50</sub> ≤ 24.5 mag arcsec⁻² (Strauss et al. 2002), and GAMA II, *r* < 19.8 (Baldry et al. 2018). One of each pair closer than 55″ is flagged `fibre_collided`, as SDSS can't place fibres closer. Galaxies have no arms or clumps here, so their Petrosian radii are those of smooth profiles.
+Apertures are set in the detection band and used in every band. Selections add the survey's noise and its published cuts: the SDSS Main Galaxy Sample, *r* ≤ 17.77 and μ<sub>50</sub> ≤ 24.5 mag arcsec⁻², dropping galaxies whose fibre magnitudes are brighter than *g* 15, *r* 15 or *i* 14.5 and compact ones brighter than *r* = 15 with r50 under 2″, as likely stars (Strauss et al. 2002); and GAMA II, *r* < 19.8 (Baldry et al. 2018). One of each pair closer than 55″ is flagged `fibre_collided`, as SDSS can't place fibres closer. Galaxies have no arms or clumps here, so their Petrosian radii are those of smooth profiles.
 
 ## Mock images
 
@@ -68,7 +93,7 @@ axis ratio *q* = (cos² *i* + *q*₀² sin² *i*)<sup>½</sup>, *q*₀ = 0.2 (Hu
 Disk and bulge fluxes come from their observed-frame magnitudes (or the total,
 shared by bulge-to-total stellar mass, when a cone has no disk/bulge
 photometry). The image is blurred by the survey's median seeing on its pixel grid (a Moffat profile with β = 4.765 from the ground, Trujillo et al. 2001, and a Gaussian of the quoted FWHM from space; a real SDSS PSF also has a fainter extended wing beyond about 3″ that this omits), with profile centres integrated finely so a cusp doesn't depend on where it falls in a pixel; at survey depth, sky noise is added so that a point source
-at the quoted limit has the quoted signal-to-noise. For SDSS and LSST, whose median sky brightness is given below, the galaxies' own shot noise is added too: the sky's mean over its variance gives the electrons per nanomaggy. Colour images are asinh
+at the quoted limit has the quoted signal-to-noise. For SDSS, DES and LSST, whose median sky brightness is given below, the galaxies' own shot noise is added too: the sky's mean over its variance gives the electrons per nanomaggy. Colour images are asinh
 composites (Lupton et al. 2004).
 
 | Survey | Bands | Pixel | Seeing (FWHM) | Depth | Source |
@@ -91,7 +116,7 @@ composites (Lupton et al. 2004).
 | Herschel H-ATLAS PACS | 100, 160 µm | 3″ | 11.4″, 13.7″ | 5 × typical noise: 220, 245 mJy | Valiante et al. 2016; Maddox et al. 2018 |
 | JWST CEERS | F115W, F200W, F444W | 0.031″ | 0.040″, 0.066″, 0.145″ | 5σ point source: 29.15, 29.17, 28.58 | Bagley et al. 2023 |
 
-Sky brightness (AB mag arcsec⁻²): SDSS *g* 21.84, *r* 20.84, *i* 20.16 (SDSS DR15 imaging data quality); LSST *g* 22.26, *r* 21.20, *i* 20.48 (Ivezić et al. 2019). The other surveys have sky noise only.
+Sky brightness (AB mag arcsec⁻²): SDSS *g* 21.84, *r* 20.84, *i* 20.16 (SDSS DR15 imaging data quality); DES *g* 22.01, *r* 21.15, *z* 18.72 (Abbott et al. 2018); LSST *g* 22.26, *r* 21.20, *i* 20.48 (Ivezić et al. 2019). The other surveys have sky noise only.
 
 The PNG is the colour composite (north up, east left); the FITS file holds one
 extension per band in nanomaggies, with a TAN WCS centred on the chosen
@@ -119,7 +144,7 @@ on that scale. In SPIRE, the share of the noise from confusion (Nguyen et al.
 drawn faint galaxies aren't removed from it, so faint-source confusion is
 counted slightly more than once.
 
-**Galaxies beyond this cone** adds a deeper cone's galaxies; it reaches as far
+**Background galaxies** adds a deeper cone's galaxies; it reaches as far
 as that cone does, so build a deeper one to see fainter galaxies.
 
 **Subtract sky brightness** (on) sets the sky to black. Off, the sky stays in
@@ -127,7 +152,7 @@ the colour image at about 0.1 of full scale, as SDSS, Legacy Survey and
 Pan-STARRS cutout services show it. The FITS bands are sky-subtracted either
 way.
 
-**Add stars** (off) adds Milky Way stars, which SAGE26 doesn't model, so they
+**Add real stars** (off) adds Milky Way stars, which SAGE26 doesn't model, so they
 are never on by default. They are a random draw from one square degree at
 *b* = 79°: real 2MASS stars at the bright end, where SDSS saturates, and clean
 SDSS DR18 stars down to *r* = 22.5. Their number doesn't change with position.
@@ -162,6 +187,7 @@ where zodiacal and telescope thermal emission take over.
 ## References
 
 - Abazajian K. N. et al. 2009, *ApJS* 182, 543
+- Abbott T. M. C. et al. 2018, *ApJS* 239, 18
 - Abbott T. M. C. et al. 2021, *ApJS* 255, 20
 - Asplund M. et al. 2009, *ARA&A* 47, 481
 - Blanton M. R. et al. 2001, *AJ* 121, 2358

@@ -16,7 +16,7 @@ pip install sage-viewer
 visage --par /path/to/SAGE26/input/millennium.par
 ```
 
-**Launch Mode** — install, set up and run SAGE26, LightSAGE, SAGEswarm, DarkSAGE and DustySAGE. Run from your SAGE26 root (or the folder you want SAGE26 in) so ViSAGE finds your `.par` files and the tools automatically:
+**Launch Mode** — install, set up and run SAGE26, LightSAGE, SAGEswarm, the Tree converter, MIMIC, DarkSAGE and DustySAGE. Run from your SAGE26 root (or the folder you want SAGE26 in) so ViSAGE finds your `.par` files and the tools automatically:
 
 ```bash
 cd /path/to/SAGE26
@@ -37,7 +37,8 @@ ssh -L 8080:localhost:8080 user@cluster
 ## Command-line options
 
 ```text
---par FILE              Path to a SAGE .par file — omit (with --lightcone) to start in Launch Mode
+--par FILE              Path to a SAGE .par file — omit both --par and
+                        --lightcone to start in Launch Mode
 --lightcone FILE        Path to a cli_lightcone HDF5 output file — opens the
                         full Explore UI on the lightcone instead of a SAGE box
 --par-dir DIR           Directory to scan for additional .par files
@@ -46,7 +47,8 @@ ssh -L 8080:localhost:8080 user@cluster
 --snap N                Initial snapshot number (default: last = z=0)
 --port N                Trame server port (default: 8080)
 --n-jobs N              Worker threads for parallel halo file reads
-                        (default: the CPUs this process may use, minus one)
+                        (default: up to 4 on a desktop, keeping one CPU
+                        free; every CPU of the job on HPC)
 --side-by-side NAME     Open this model beside the first (repeat for more)
 --memory-gb GB          The most memory ViSAGE may use in all (default 4;
                         env VISAGE_MEMORY_GB). A box that needs more is
@@ -75,11 +77,27 @@ ssh -L 8080:localhost:8080 user@cluster
                         with survey data; report to --validate-out FILE
 --diagnose              Check the GPU, frame times and the browser; writes
                         visage_diagnostics.txt
+--render STORY          With --par: play a story into an MP4, with its text
+                        drawn in, then exit (no browser needed)
+--render-out FILE       With --render: the movie, or the stills folder
+--render-stills         With --render: one PNG of each scene instead
+--render-size WxH       With --render: the frame size (default 1920x1080)
+--render-fps N          With --render: frames a second (default 30)
+--render-quality Q      With --render: draft | standard | high | max
+                        (default high)
+--mcp                   Let an AI assistant drive ViSAGE (MCP over stdio);
+                        needs pip install "sage-viewer[ai]"
 --version               Print the version
 ```
 
 ViSAGE sizes itself to the machine. At startup it prints what it found,
-for example `System : Windows 11 (AMD64) · 16 CPUs (15 workers) · 31.8 GB RAM (cache 15.9 GB)`,
+for example:
+
+```text
+System   : macOS 27.2 (arm64) · 10 CPUs (4 workers) · 16.0 GB RAM (cache 2.5 GB)
+Memory   : 4 GB cap (snapshots 2.5 GB, drawing 0.5 GB, program ~1 GB)
+```
+
 and, after the first frame, the GPU that is actually rendering. If OpenGL has
 fallen back to the CPU (Remote Desktop, a VM, a missing driver), a warning
 appears in the viewer. On a Windows laptop with both integrated and discrete
@@ -87,7 +105,7 @@ graphics, `--gpu auto` sets the Windows "High performance" graphics
 preference for Python so the discrete GPU renders. `high`/`low` force the
 choice, and `system` leaves the OS default alone.
 
-Galaxies have no display cap: every galaxy above the mass floor loads. Snapshots fill the cache in the background, nearest the one on screen first, as far as the memory cap allows. A box of more than 4 million galaxies and haloes opens drawing a sample that follows the camera (the Dilution setting); screenshots, plots and exports always use every galaxy.
+Galaxies have no display cap: every galaxy above the mass floor loads. Snapshots fill the cache in the background, nearest the one on screen first, as far as the memory cap allows. A box of more than 4 million galaxies and haloes opens drawing a sample that follows the camera (untick **Draw a sample** in the Structure tab to draw everything); screenshots, plots and exports always use every galaxy.
 
 ## Multi-model workflow
 
@@ -105,7 +123,7 @@ SAGE26/
     └── microuchuu/model_0.hdf5
 ```
 
-then `visage --par input/millennium.par` discovers all three models automatically. Click the Launch menu (top-left) → Models section to switch, or click "+ overlay" next to a compatible model to render both at once.
+then `visage --par input/millennium.par` discovers all three models automatically. Open the Launch menu (the ViSAGE logo, top-left): pick a model under **Models** to switch to it, under **Overlays** to draw it on top of the current one, or under **Side by side** to open it beside the first.
 
 ## Installation
 
@@ -157,7 +175,7 @@ output directly. Set it up once:
 
 1. In an **administrator** PowerShell, run `wsl --install`, then restart Windows.
 2. Open the new **Ubuntu** app once and create a Linux user.
-3. Start `visage`, open a flow, and click **Install Linux build tools**. This
+3. Start `visage`; the Launch home screen offers **Install Linux build tools**. This
    installs the compilers, HDF5, GSL, OpenMPI, Boost and Python inside WSL.
 
 You can also run ViSAGE entirely inside WSL (`pip install sage-viewer` in
@@ -166,9 +184,12 @@ browser opens `http://localhost:8080` as usual.
 
 ### HPC / supercomputer
 
-One script does everything on a Slurm cluster, with no display needed:
+One script does everything on a Slurm cluster, with no display needed. It is
+in a clone of the ViSAGE repo (it is not part of the PyPI package):
 
 ```bash
+git clone https://github.com/MBradley1985/ViSAGE
+cd ViSAGE
 ./visage-hpc.sh
 ```
 
@@ -248,21 +269,23 @@ Full documentation at [mbradley1985.github.io/ViSAGE](https://mbradley1985.githu
 
 ## Tabs at a glance
 
-When multiple boxes are loaded a **box strip** appears at the bottom of the viewport. Click any box to make it active (green label). All tab controls then target that box.
+The tabs sit on the **icon rail** at the right edge of the view; click one to open its panel, and click it again to close it. When multiple boxes are loaded a **box strip** appears at the bottom of the viewport. Click any box to make it active (cyan label). All tab controls then target that box.
 
 | Tab | Purpose |
 |---|---|
-| Structure  | Layer visibility, opacity, colour-by mode, colormap (with inline colorbar); environment filter, Show info (selection card) |
+| Structure  | Layer visibility, opacity, colour-by mode, colormap (with inline colorbar); environment filter; Draw a sample; About this run (how the run was made) |
 | Filters    | A halo dial and a galaxy dial (pick the property, drag its limits; the ring shows where they sit), galaxy type; Find presets |
-| Regions    | Spheres, boxes, slices and selections, with live counts, drag handles and saved regions; the active region feeds Plotting and Export |
-| Record     | Screenshots (PNG/JPG/TIFF) and movie recording (GIF/MOV/PNG); overlays composite into captures |
+| Photometry | Lightcones (and boxes with SAGE26 SED files): a false-colour image from survey filters, mock images, spectra |
+| Regions    | Spheres, boxes and slices, with live counts, drag handles and saved regions; the active region feeds Plotting and Export |
+| Record     | Screenshots (PNG/PDF/JPEG/SVG) and movie recording (GIF/MOV/PNG); playback speed and rotation; overlays composite into captures |
 | Console    | Live xterm.js shell terminal (PTY-backed) + SAGE natural-language command mode. Multiple sessions, pop-out window |
 | Library    | Browse stored screenshots / movies; double-click a row to open as a movable, resizable floating card over the viewport (multiple items open simultaneously); per-row delete button removes the file from disk immediately |
-| Plotting   | SAGE26's diagnostic plots with observations, for the whole catalogue, a sphere, a box or a group, with the Filters and Environments applied. In a lightcone, Observed plots too. PNG, PDF, JPEG, SVG |
+| Plotting   | SAGE26's diagnostic plots with observations, for the whole catalogue, a region or a group, with the Filters and Environments applied. In a lightcone, Observed plots too. PNG, PDF, JPEG, SVG |
+| Track      | Boxes only: follow a galaxy or its halo through the snapshots |
 
-The **Focus button** (top of the right panel) is tab-aware: it focuses on the selection (galaxy, or halo and group), the coords point, or the box region.
+Below the tabs, the rail holds **Go**, **Info**, **Focus**, **Isolate** and **Box Centre** (**Observer** in a lightcone). **Focus** is tab-aware: on the Regions tab it focuses on the active region, elsewhere on the selection (galaxy, or halo and group).
 
-![Launch](https://raw.githubusercontent.com/MBradley1985/ViSAGE/main/docs/images/launch.png)
+![Launch Mode](https://raw.githubusercontent.com/MBradley1985/ViSAGE/main/docs/images/launch.jpg)
 
 ### Launch Mode
 - Set up and run SAGE26, LightSAGE (lightcones), SAGEswarm (calibration), DarkSAGE and DustySAGE without leaving the viewer: `visage` with no `--par`/`--lightcone`, or the Launch Mode menu (SAGE-logo button, top-left of the toolbar), which opens **SAGE26**, **LightSAGE** or **SAGEswarm** directly, or the home page
@@ -277,10 +300,11 @@ The **Focus button** (top of the right panel) is tab-aware: it focuses on the se
 - **While it runs:** the stages, a progress bar and numbers read from the tool's output (a growing tree branch for SAGE26; rounds and particle circles for SAGEswarm), and the tool's terminal beside what it's making: a SAGE26 box filling with galaxies, a lightcone filling outwards, or SAGEswarm's latest plots. Then **Open in Explore** / **Open in Lightcone view**
 - **DarkSAGE and DustySAGE:** **Run** goes straight to the mini-Millennium trees and converts the binary output, and the run opens as any other model. They add H₂ fraction and dust-to-gas colouring, a **Radial profile** plot on DarkSAGE's selection card, and HD from DarkSAGE's real disc profiles and DustySAGE's real dust mass. They have no photometry, and LightSAGE refuses their output
 - Opening any model or lightcone shows **Opening …** and reloads the page by itself when ViSAGE is ready
+- **Tree converter** turns merger trees from other halo finders into trees SAGE26 reads, and **MIMIC** runs SAGE16, SAGE26 or haloes only in a modular framework — see the [Tree converter](https://mbradley1985.github.io/ViSAGE/user_guide/tree_converter/) and [MIMIC](https://mbradley1985.github.io/ViSAGE/user_guide/mimic/) guides
 - **Windows:** the tools run inside WSL automatically, with a one-click **Install Linux build tools** — see [Windows](#windows)
 - Screenshots, recordings, catalogue exports and lightcones save to `sage_outputs/` in the directory you launched from; build and run scripts live in `~/.visage/`, never inside a tool's checkout
 
-![ViSAGE](https://raw.githubusercontent.com/MBradley1985/ViSAGE/main/docs/images/hero.png)
+![ViSAGE on mini-Millennium](https://raw.githubusercontent.com/MBradley1985/ViSAGE/main/docs/images/hero.jpg)
 
 ## Features
 
@@ -289,86 +313,85 @@ The **Focus button** (top of the right panel) is tab-aware: it focuses on the se
 - **Structure** render mode: each galaxy drawn as a layered composition — cold-gas envelope (blue, sized by ColdGas) + outer envelope (green for CGM-regime sized by CGMgas, red for Hot-regime sized by HotGas)
 - 27 selectable matplotlib colormaps, identical lists for halo and galaxy layers
 - Live colormap, colour-by mode, opacity and visibility controls per layer
+- Halo Mvir colour mode is always locked to Viridis; the colormap selector is greyed out when Mvir is selected
 - Colour-by dropdowns are model-aware — only modes whose underlying field is present in the loaded model appear in the list; they update automatically on model switch
 - Full still-quality rendering at all times — no resolution drop during camera drag or playback
 
-![Structure mode](https://raw.githubusercontent.com/MBradley1985/ViSAGE/main/docs/images/structure_mode.png)
+![A cluster's selection card](https://raw.githubusercontent.com/MBradley1985/ViSAGE/main/docs/images/selection_card.jpg)
 
 ### Playback & camera
-- Play / Pause / Stop / Reverse / Repeat transport at 0.1× – 5× speeds
-- Continuous camera rotation (CW / CCW at 15° / 30° / 60° per second)
-- Reset / Centre / Focus buttons
-- Fly to halo, galaxy, coordinates, or sub-box (with focus mode that masks everything outside)
-- **Regions tab**: **Sphere**, **Box**, **Slice** and **Selection**. Drag handles move a sphere or box, a slice can sweep through the volume, and a selection is drawn by lasso, rectangle or click; regions wrap around a periodic box and save with their model
+- Play / Pause / Stop / Reverse / Repeat transport in the top bar
+- Playback speed (0.1× – 5×) and continuous camera rotation (CW / CCW at 15° / 30° / 60° per second) in the Record tab: pick a preset or type a value
+- **Reset** in the top bar; **Go**, **Info**, **Focus**, **Isolate** and **Box Centre** on the icon rail
+- Fly to a galaxy (by its ID or a Find preset) or to a region, with Focus hiding everything outside
+- **Regions tab**: **Sphere**, **Box** and **Slice**. Drag handles move a sphere or box, and a slice can sweep through the volume; regions wrap around a periodic box and save with their model
 - Switching models always lands at z=0 of the new model; slider and snap chip update immediately
-- Camera bookmarks (save, restore, delete)
 
 ### Selection & inspection
 - **Double-click a galaxy** (any tab, and inside HD) to select it: a cyan ring on it and smaller rings on the rest of its FOF group (merged where they would pile up). The selection follows the galaxy through snapshots by its GalaxyIndex.
-- **Selection card** (the **i** button beside Focus, or **Show info** in the Structure tab) — key properties and every field on demand, its host halo, the group's members (click to select), and Go / Isolate / HD / Gas. A **Galaxy / Halo + group** switch sets what Go and Isolate act on.
+- **Selection card** (the **Info** button on the icon rail) — key properties and every field on demand, its host halo, the group's members (click to select), and Go / Isolate / HD / Gas. A **Galaxy / Halo + group** switch sets what Go and Isolate act on.
 - **Browsing** — previous / next member, up to the central, hop to the nearest galaxy, back / forward history; on the card and on keys (`[` `]` `C` `N` `B` `Shift+B`)
 - **Find** (Filters tab) — presets such as most massive galaxies, richest clusters, Milky Way analogues, close pairs, mergers, starbursts, quenched centrals, radio-loud AGN, brightest quasars, gas-rich galaxies, ellipticals, intracluster light, galactic winds and hot atmospheres; only those the model can answer are offered. Click a result to select it and fly there
 - **Track** (rail icon) — follow a galaxy or its whole halo through the snapshots, framed on it or the whole box, optionally isolated or showing only the galaxies that end up in it; play it, explore any snapshot, and save it as a movie
 - **HD mode** — the selected galaxy, and its whole pair, group or cluster, as detailed 3D models built from SAGE properties (arms, bars, bulges, star clusters, HII regions, dust, merger debris, tidal features, ICL, optional halo gas and radio jets), ray-marched on the GPU. See the [HD Mode guide](https://mbradley1985.github.io/ViSAGE/user_guide/hd_mode/). Needs a GPU.
-- **Enter to run** in every input field — Console command, script path, screenshot/movie label all submit on Enter, equivalent to clicking the paired Go / Run / Take Screenshot button
+- **Enter to run** in every input field — Console command, Find's Galaxy ID, screenshot/movie name all submit on Enter, equivalent to clicking the paired Go / Run / Take Screenshot button
 
-![Filters in action](https://raw.githubusercontent.com/MBradley1985/ViSAGE/main/docs/images/filters.gif)
+![Filters and Find](https://raw.githubusercontent.com/MBradley1985/ViSAGE/main/docs/images/filters.jpg)
 
 ### Filtering
-- Halo filters: Mvir (log10), Rvir (h⁻¹ Mpc), Vvir (km s⁻¹)
-- Galaxy filters: stellar mass, sSFR, B/T, age, BH mass, ICS mass, type (centrals / satellites), FFB regime, CGM / Hot regime, environment class (Field / Close pairs / Groups / Clusters, as Van Kempen et al. 2024 define them, via the Environment filter in the Structure tab)
-- Filters are **active-only** — a slider sitting at its full-range endpoints has no effect; move it inward to filter. Every galaxy with detectable mass is visible at startup.
+- Halo dial: 7 properties (Mvir, Rvir, Vmax, Vvir, concentration, particle count, spin)
+- Galaxy dial: 35 properties (stellar mass, sSFR, B/T, age, BH mass, ICS mass, gas masses, sizes, metallicities and more), plus menus for type (centrals / satellites), FFB regime and CGM / Hot regime; environment class (Field / Close pairs / Groups / Clusters, as Van Kempen et al. 2024 define them, via the Environment filter in the Structure tab)
+- Filters are **active-only** — a dial at its full range has no effect; move its limits inward to filter. Every galaxy with detectable mass is visible at startup.
 - Filters auto-disable when the loaded model doesn't contain the underlying field
 - Reset Filters button restores defaults
 - **Playback respects all scene state** — the pre-render frame cache is keyed on filter values, focus region, layer visibility/opacity/color-mode, and highlight indicator state; changing any of these and pressing Play again always produces fresh frames
 
-![Draw Sphere](https://raw.githubusercontent.com/MBradley1985/ViSAGE/main/docs/images/draw_sphere.gif)
+![A sphere region](https://raw.githubusercontent.com/MBradley1985/ViSAGE/main/docs/images/regions.jpg)
 
 ### Side-by-side multi-box comparison
-- Load two or more SAGE models side-by-side in a single viewport with `+SBS` in the Models section of the Launch menu
+- Load two or more SAGE models side-by-side in a single viewport from the **Side by side** section of the Launch menu
 - Each box is fully independent: its own snapshot, filters, colormaps, opacity, and visibility settings
-- A box strip at the bottom of the viewport shows all loaded boxes; click any box label to make it active — the entire right panel (Structure, Filters, Regions, Console, …) then controls that box
-- Active box label is **green**; idle boxes are **white**
+- A box strip at the bottom of the viewport shows all loaded boxes; click any box label to make it active — every tab (Structure, Filters, Regions, Console, …) then controls that box
+- Active box label is **cyan**; idle boxes are **grey**
 - Play, step, and the snapshot slider advance only the active box's snapshot
 - Rotation is disabled in multi-box mode (all boxes share one camera; independent rotation is not supported)
-- Halo Mvir colour mode is always locked to Viridis; the colormap selector is greyed out when Mvir is selected
 - CLR button in the box strip resets that box to its defaults without affecting others
 
 ### Multi-model (overlays)
 - Auto-scans `<sage_root>/output/` for SAGE model subfolders
 - Switch the primary model from the Launch menu (any box size)
-- Overlay a second compatible model on top (same box size + snap count)
+- Overlay a second compatible model on top (same box size + snap count) from the **Overlays** section
 - Loading spinner during model swaps; warning snackbar for incompatible overlays
 
-![Multi-box](https://raw.githubusercontent.com/MBradley1985/ViSAGE/main/docs/images/multibox.png)
-
 ### Output
-- Screenshots in PNG / JPG / TIFF
+- Screenshots in PNG / PDF / JPEG / SVG
 - Movie recording in GIF / MOV (H.264, via ffmpeg) / PNG sequence
-- Configurable FPS (1 – 60) and resolution (Native / 2× / 4× supersampled)
+- Capture the **Whole window** or the **View only**, with quality presets
+- Configurable FPS (1 – 60) and, for View only, resolution (Native / 2× / 4×)
 - Optional user-typed label per capture; everything saves into `sage_outputs/session_<timestamp>/` in your current working directory
 - **Overlay compositing** — Galaxy Info, Group Info, console pop-out, and open Library cards are all composited into screenshots and recordings exactly as they appear on screen
-- Catalogue export (CSV, HDF5, FITS, TXT) for the current filter selection, target, or box region — or, in Lightcone Mode, the whole cone (including any synthetic-photometry columns) — saves to `sage_outputs/catalogues/`
+- Catalogue export (CSV, HDF5, FITS, TXT; the export button in the top bar) for the whole box, a region or a group, one snapshot or a range — or, in Lightcone Mode, the whole cone (including any synthetic-photometry columns) — saves to `sage_outputs/catalogues/`
 
 ### Story Mode
 - Play JSON-defined **stories** — ordered scenes of captured viewer state (snapshot, camera, layers, filters, focus) with text/media overlays — as full presentations over the live 3D view
 - Scenes carry titles, headings, body text, citations, LaTeX equations (vendored KaTeX, offline), images, videos, audio, and a clickable scene-menu grid
 - Camera motions per scene: orbit, snapshot sweeps through cosmic time (with pre-rendering for instant playback), and fly-throughs with optional snapshot rewind to a target redshift
 - Portable stories: symbolic snapshot references (`"first"`, `"last"`, `"40%"`, `"z=1.5"`) resolve against whatever model is loaded
+- **Render movie** / **Render stills** in the Story Mode menu, or `visage --par … --render STORY`, turn a story into an MP4 or one PNG per scene, frame by frame
 - Stories load from `sage_stories/` in your launch directory; a bundled **Presentation Template** provides a full talk skeleton to copy and fill in — see the [Story Mode guide](https://mbradley1985.github.io/ViSAGE/user_guide/story_mode/)
 
 ### Plotting
 - SAGE26's Local and History plots with observations, plus Observed plots for lightcones with photometry; works on SAGE26 models, lightcones, DarkSAGE and DustySAGE
 - For the whole catalogue, a sphere, a box or a group, with the Filters and Environments applied
-- Median and 1σ or each galaxy, colour by a property, log or linear axes, limits, dark background; saved to the Library as PNG, PDF, JPEG or SVG — see [Plotting](docs/user_guide/plotting.md)
+- Median and 1σ or each galaxy, colour by a property, log or linear axes, limits, dark background; saved to the Library as PNG, PDF, JPEG or SVG — see [Plotting](https://github.com/MBradley1985/ViSAGE/blob/main/docs/user_guide/plotting.md)
 
 ### HD Mode
-- Using the galactic properties from the SAGE26 run, selecting this allows for a HD depiction of what the selected galaxies could/should/would appear.
-- Within LightSAGE mode the galaxy is modified based on the photometry and dust properties calculated.
+- **HD** (top bar, or on the selection card) builds a detailed 3D model of the selected galaxy and its group from its SAGE26 properties.
+- In a LightSAGE lightcone the galaxy follows its photometry and dust.
 - On DarkSAGE runs the disc follows the model's radial profiles, and on DustySAGE runs the dust follows its dust mass.
-- The more galaxies selected, the more CPU and GPU usage, be warned.
+- More galaxies in one view use more CPU, GPU and memory; the **Settings** button (cog, top bar) sets HD's quality and memory limit.
 
-![HD Mode](https://raw.githubusercontent.com/MBradley1985/ViSAGE/main/docs/images/HD_mode.png)
+![HD Mode](https://raw.githubusercontent.com/MBradley1985/ViSAGE/main/docs/images/hd_galaxy.jpg)
 
 ### Lightcone Mode
 - `visage --lightcone FILE` opens a `cli_lightcone` HDF5 output in the **exact same Explore UI** as a SAGE box — same toolbar, navigation panel (every colour-by mode), info panel, and gaussian-splat rendering
@@ -377,38 +400,38 @@ The **Focus button** (top of the right panel) is tab-aware: it focuses on the se
 - **Camera** — reset frames the cone zoomed-in, horizontal and centred, end to end; the go-to-centre button stands you at the observer (coordinate origin) looking outward along the cone
 - **Photometry tab** — if the cone carries synthetic photometry, a separate, independent splat layer that builds a **false-colour image** from a stack of the ticked filters (named by survey, blue to red; each tinted its representative colour; mass-to-light stackable too). Own Visible/Opacity; show it with the galaxies on, off, or on its own
 - **Mock images** — **Create mock image**, under **Image** in the Photometry tab, draws the sky around a galaxy as SDSS, DES, Pan-STARRS1, LSST, 2MASS, WISE, GALEX or JWST NIRCam would record it (each galaxy's disk and bulge at its size, inclination and colours; the survey's pixels, seeing and, optionally, its sky noise), saved as PNG and FITS (with WCS)
-- Reach it from Launch Mode (**Open in Lightcone view** after a build, LightSAGE's **Load existing**, or **Load a previous model**), the **Session Models** list (see below), or directly via `--lightcone`
+- Reach it from Launch Mode (**Open in Lightcone view** after a build, LightSAGE's **Load existing**, or **Load a previous model**), the **Session models** list (see below), or directly via `--lightcone`
 
-![Example lightcone](https://raw.githubusercontent.com/MBradley1985/ViSAGE/main/docs/images/lightcone.png)
-![Example lightcone](https://raw.githubusercontent.com/MBradley1985/ViSAGE/main/docs/images/lightcone_spectra.png)
+![A lightcone](https://raw.githubusercontent.com/MBradley1985/ViSAGE/main/docs/images/lightcone_view.jpg)
+![A cone galaxy in HD with its spectrum](https://raw.githubusercontent.com/MBradley1985/ViSAGE/main/docs/images/lightcone_spectra.jpg)
 
 ### Session models
-- The Launch-Mode dropdown lists every box and lightcone opened so far this session under **Session Models**, with a box or telescope icon per kind and the active one marked
+- The Launch-Mode dropdown lists every box and lightcone opened so far this session under **Session models**, with a box or telescope icon per kind and the active one marked
 - Click any entry to jump straight back to it (a quick relaunch on the same port) — so loading a box after a lightcone (or vice versa) never loses track of what you had open
 - Persisted in `~/.visage/session_models.json` across relaunches
 
 ### Embedded console (Console tab)
 - **Terminal mode** — a live xterm.js terminal backed by a real PTY (`$SHELL -l` on macOS/Linux, PowerShell on Windows); full ANSI colour, cursor control, and interactive programs (`vim`, `top`, `htop`, `less`) all work
-- **SAGE command mode** — natural-language SAGE commands (`show only clusters`, `go to halo 42`, `snap 30`, `screenshot`, …); switch via the **SAGE Cmds** button, `terminal` returns to the shell
+- **SAGE command mode** — natural-language SAGE commands (`show only clusters`, `go to halo 42`, `snap 30`, `screenshot`, …); switch with the **SAGE** button, and `exit` (or the **>_** button) returns to the shell
 - **Multiple sessions** with a `+` button — each console has its own PTY process and command history
 - **Pop-out** floats a movable / resizable console card over the viewport so you can keep typing while watching the render
 
 ### Self-contained metadata
 - Cosmology (h, Ω_m, Ω_Λ), box size, and snapshot redshifts are read directly from `model_0.hdf5`'s `Header/Simulation`
-- The `.par` file is now only needed for tree-file paths
+- The `.par` file supplies the tree-file paths and the particle mass (for the resolution cuts)
 
 ## Supported simulations
 
 | Simulation | Box size | Snapshots | Tree format |
 |---|---|---|---|
 | miniMillennium | 62.5 h⁻¹ Mpc | 64 | lhalo_binary |
-| microUchuu | 96 h⁻¹ Mpc | 50 | lhalo_binary |
+| microUchuu | 100 h⁻¹ Mpc | 50 | consistent_trees_ascii |
 
-Both supported automatically — point at the `.par` file and ViSAGE figures out the rest from the HDF5.
+Both supported automatically — point at the `.par` file and ViSAGE figures out the rest from the HDF5. Trees in other halo finders' formats can be turned into ones SAGE26 reads with the Tree converter in Launch Mode.
 
 ## Citation
 
-If you use ViSAGE in published work, please cite it using [CITATION.cff](CITATION.cff), and the models it runs:
+If you use ViSAGE in published work, please cite it using [CITATION.cff](https://github.com/MBradley1985/ViSAGE/blob/main/CITATION.cff), and the models it runs:
 
 - **SAGE26:** Bradley M., Croton D. J., Mostoghiu Paun R. A., Dutta Chowdhury D., Willingham J. 2026, *SAGE26 Paper I: Modelling the baryon cycle from cosmic dawn to the present day*, [arXiv:2610.09564](https://arxiv.org/abs/2610.09564)
 - **SAGE:** Croton D. J. et al. 2016, *ApJS* 222, 22, [doi:10.3847/0067-0049/222/2/22](https://doi.org/10.3847/0067-0049/222/2/22)
@@ -424,7 +447,7 @@ The Plotting tab's observations are from the following.
 - **Stellar mass density:** Dickinson M. et al. 2003, *ApJ* 587, 25; Drory N. et al. 2005, *ApJ* 619, L131; Pérez-González P. G. et al. 2008, *ApJ* 675, 234; Glazebrook K. et al. 2004, *Nature* 430, 181; Fontana A. et al. 2006, *A&A* 459, 745; Rudnick G. et al. 2006, *ApJ* 650, 624; Elsner F., Feulner G., Hopp U. 2008, *A&A* 477, 503
 - **Observed:** Driver S. P. et al. 2012, *MNRAS* 427, 3244 (luminosity functions); Driver S. P. et al. 2016, *ApJ* 827, 108 (number counts); Kauffmann G. et al. 2003, *MNRAS* 346, 1055; Kewley L. J. et al. 2001, *ApJ* 556, 121 (BPT)
 
-The light in LightSAGE cones is SAGE26's; ViSAGE's observing of it (photometry, spectra, mock images) builds on the following. The full list is in [Lightcone Photometry](docs/physics/photometry.md#references).
+The light in LightSAGE cones is SAGE26's; ViSAGE's observing of it (photometry, spectra, mock images) builds on the following. The full list is in [Lightcone Photometry](https://mbradley1985.github.io/ViSAGE/physics/photometry/#references).
 
 - **Galaxy light (SAGE26's Mentari):** Triani D. P. et al. 2020, *MNRAS* 493, 2490; Triani D. P. et al. 2023, *MNRAS* 519, 2500
 - **Stellar populations (intracluster light, colour balance):** Bruzual G., Charlot S. 2003, *MNRAS* 344, 1000
@@ -446,4 +469,4 @@ The light in LightSAGE cones is SAGE26's; ViSAGE's observing of it (photometry, 
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT — see [LICENSE](https://github.com/MBradley1985/ViSAGE/blob/main/LICENSE).

@@ -165,7 +165,7 @@ def build_settings_card(server) -> None:
                 )
                 html.Div(
                     "HD holds now: about {{ hd_set_mem_now }} "
-                    "({{ hd_set_models_now }} galaxies drawn).",
+                    "({{ hd_set_models_now }} {{ hd_set_models_now === 1 ? 'galaxy' : 'galaxies' }} drawn).",
                     style="font-size:0.78rem;color:#cbd5e1;margin:2px 0;",
                 )
                 html.Div(

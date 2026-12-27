@@ -4,7 +4,7 @@
 semi-analytic models. Its physics comes as modules, small pieces such as
 cooling, star formation or mergers, which a run file arranges into a
 pipeline. A model package is a set of modules with a run file per
-simulation. MIMIC ships three that ViSAGE offers:
+simulation. MIMIC ships five that ViSAGE offers:
 
 | Package | What it is |
 |---|---|
@@ -14,7 +14,7 @@ simulation. MIMIC ships three that ViSAGE offers:
 | **HOD** | Galaxies placed in haloes by a halo occupation distribution (Zheng et al. 2007): positions and velocities, no masses |
 | **SHAM** | Stellar masses by rank-matching haloes to an observed stellar mass function (Baldry et al. 2012); snapshot by snapshot only |
 
-In Launch Mode, MIMIC has its own card after SAGEswarm. ViSAGE never changes
+In Launch Mode, MIMIC has its own card after the tree converter. ViSAGE never changes
 MIMIC's code: everything it builds or writes goes into folders MIMIC's own
 `.gitignore` already ignores.
 
@@ -39,10 +39,11 @@ itself. Simulations whose trees aren't found are greyed out.
 
 - **Start from** picks the package, **Simulation** the trees.
 - **Module library** (left): every module the package has. *in use* marks the
-  ones in the pipeline; click any to read about it.
+  ones in the pipeline and *+ add* the rest; click any to read about it.
 - **Pipeline** (middle): the run file's stages, top to bottom: *Before each
-  step* and *After each step* run once per FoF group, and each *Each substep*
-  phase runs every substep. Each module shows how it runs (*full halo*, *by
+  step* and *After each step* run once per FoF group, each *Each substep*
+  phase runs every substep, and *After each snapshot* runs once on the whole
+  snapshot. Each module shows how it runs (*full halo*, *by
   galaxy* or *per event*). Drag a module to reorder it or move it to another
   stage, and use its switch to turn it off.
 - **Selected module** (right): what it does, where it runs, **Up**, **Down**,
@@ -117,7 +118,7 @@ galaxies above 10⁹ M☉). The stellar mass functions of the finished boxes are
 drawn beside it. **Cancel run** stops the box that's running and the ones
 after it.
 
-When it's done, **Open all side by side** opens every box together in
+When it's done, **Open all N side by side** opens every box together in
 [Multi-box](multi_box.md); **Open one** and Launch Mode's **Load a previous
 model** open any of them alone.
 

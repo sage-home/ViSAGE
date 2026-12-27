@@ -1,17 +1,18 @@
 # Configuration
 
-ViSAGE reads all simulation parameters directly from the SAGE `.par` file. No separate config file is needed.
+ViSAGE reads all simulation parameters directly from the SAGE `.par` file and the run's HDF5 header. No separate config file is needed. HD's quality and memory limit are set with the **Settings** button (cog, top bar), and ViSAGE keeps its session list and scripts in `~/.visage/`.
 
 ## CLI options
 
 | Option | Default | Description |
 |---|---|---|
-| `--par FILE` | (required unless `--lightcone`) | Path to SAGE .par file. Omit both `--par` and `--lightcone` to start in Launch Mode |
+| `--par FILE` | — | Path to SAGE .par file. Omit both `--par` and `--lightcone` to start in Launch Mode |
+| `--par-dir DIR` | parent of `--par` | Directory to scan for more .par files, listed in the Launch menu's Models, Overlays and Side by side sections |
 | `--lightcone FILE` | — | Path to a `cli_lightcone` HDF5 output file — opens the full Explore UI on the lightcone instead of a SAGE box |
 | `--snap N` | last snap | Initial snapshot number |
-| `--side-by-side NAME` | — | Open this model beside the first, as the Launch menu's **+SBS** does ([Multi-box](../user_guide/multi_box.md)). Repeat for more. Names as the menu lists them |
+| `--side-by-side NAME` | — | Open this model beside the first, as the Launch menu's **Side by side** section does ([Multi-box](../user_guide/multi_box.md)). Repeat for more. Names as the menu lists them |
 | `--port N` | 8080 | Trame server port |
-| `--n-jobs N` | usable CPUs − 1 | Parallel workers for halo loading (respects a cluster job's CPU allocation) |
+| `--n-jobs N` | up to 4 (desktop); all job CPUs (HPC) | Parallel workers for halo loading. On a desktop, at most 4 with one CPU kept free; on HPC, every CPU of the job's allocation. Also `VISAGE_CPUS` |
 | `--memory-gb GB` | 4 | The most memory ViSAGE may use in all, whatever the box size. A box that needs more is refused with what it needs. Also `VISAGE_MEMORY_GB` |
 | `--hpc` | off (on in a Slurm job) | HPC mode: in a Slurm job the cap is 85% of the job's memory; elsewhere 20 GB, within 85% of the RAM |
 | `--cache-gb GB` | its share of the cap | Memory for cached snapshots, within `--memory-gb`. Also `VISAGE_CACHE_GB` |
@@ -26,7 +27,29 @@ ViSAGE reads all simulation parameters directly from the SAGE `.par` file. No se
 | `--index` | — | With `--par`: only the halo index and galaxy cache |
 | `--bench` | — | With `--par`: time loading and drawing, stage by stage, with no browser (`--bench-out FILE`, `--bench-parts LIST`) |
 | `--validate` | — | Compare the run and/or a cone (`--validate-cone FILE`) with survey data; report to `--validate-out FILE` |
+| `--validate-cone FILE` | — | With `--validate`: the lightcone to check |
+| `--validate-out FILE` | — | With `--validate`: where to write the report (PDF) |
 | `--diagnose` | — | Check the GPU, frame times and the browser; writes `visage_diagnostics.txt` |
+| `--render STORY` | — | With `--par`: play a story (its JSON file, or the title of one in `sage_stories/`) frame by frame into an MP4, with its text drawn in, then exit |
+| `--render-out FILE` | `<story>.mp4` | With `--render`: the movie, or with `--render-stills` the folder (`<story>_stills`) |
+| `--render-stills` | off | With `--render`: one PNG of each scene instead of a movie |
+| `--render-size WxH` | 1920x1080 | With `--render`: the frame size |
+| `--render-fps N` | 30 | With `--render`: frames a second |
+| `--render-quality Q` | `high` | With `--render`: `draft`, `standard`, `high` or `max` (the Record tab's presets) |
+| `--mcp` | — | Let an AI assistant drive ViSAGE (MCP over stdio). Needs `pip install "sage-viewer[ai]"` |
+| `--version` | — | Print the version |
+
+## Environment variables
+
+| Variable | Effect |
+|---|---|
+| `VISAGE_MEMORY_GB` | Same as `--memory-gb` |
+| `VISAGE_CACHE_GB` | Same as `--cache-gb` |
+| `VISAGE_GPU` | Same as `--gpu` |
+| `VISAGE_PERF=1` | Same as `--perf` |
+| `VISAGE_CPUS` | How many CPUs parallel work uses (instead of the 4-CPU desktop limit) |
+| `VISAGE_JPEG_QUALITY` | JPEG quality of the frames sent to the browser, 50–100 (default 95) |
+| `VISAGE_HD=1` | Allow HD even when OpenGL runs on the CPU (slow) |
 
 The mass cuts follow the simulation's resolution (its particle mass) rather than one number for every run. The particles a resolved halo needs (20, 50 or 100; default 20) are chosen under **Resolved haloes** on the SAGE26 and LightSAGE setup screens, and kept for every model opened afterwards.
 
@@ -41,8 +64,10 @@ ViSAGE reads the following fields from the `.par` file:
 | `OutputDir` | Locating SAGE HDF5 galaxy output |
 | `FileNameGalaxies` | Galaxy output file base name |
 | `FirstFile` / `LastFile` | Range of tree files to read |
-| `SimulationDir` | Directory containing the merger tree files (lhalo_binary or lhalo_hdf5) |
+| `SimulationDir` | Directory containing the merger tree files |
 | `TreeName` | Base name of tree files (e.g. `trees_063`) |
+| `TreeType` | Tree format (e.g. `lhalo_binary`, `lhalo_hdf5`, `gadget4_hdf5`) |
+| `PartMass` | Particle mass: sets the resolution mass cuts (`--min-particles`) |
 | `FileWithSnapList` | Scale factor list file |
 | `LastSnapShotNr` | Number of snapshots |
 | `Hubble_h` | Unit conversion |
@@ -59,11 +84,10 @@ visage --par input/millennium.par \
   --n-jobs 4
 ```
 
-For cluster use with full data:
+For a big run on a cluster, do the heavy work once as a batch job, then
+view it (HPC mode turns on by itself inside a Slurm job):
 
 ```bash
-visage --par input/millennium.par \
-  --max-halos 100000 \
-  --n-jobs 16 \
-  --port 8080
+visage --prepare --par run.par
+visage --par run.par --no-browser
 ```

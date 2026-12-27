@@ -1,28 +1,31 @@
 # Library
 
-The **Library** tab lists all screenshots and movies captured in the current session, and the figures from the [Plotting](plotting.md) tab.
+The **Library** tab lists the screenshots, movies and plots in `sage_library/` and `sage_outputs/` under the folder you started ViSAGE in, from every session, including the figures from the [Plotting](plotting.md) tab. It shows PNG, JPEG, TIFF, GIF, MOV and MP4 files; PDF and SVG files are saved but not listed.
+
+![The Library with two plots and a screenshot, grouped by folder.](../images/library.jpg)
+*The Library with two plots and a screenshot, grouped by folder.*
 
 ## Browsing
 
-Each row shows the filename, format, and a thumbnail or icon. Rows are sorted by capture time.
+Rows are grouped by folder, then by file type, and sorted by name within each type. Each row shows an icon, the file name, its type and its size. **Refresh** reads the folders again; the count of files is shown above it.
 
 ## Opening files
 
-**Double-click** any row to open the file as a **floating card** over the viewport. The card is:
+**Double-click** a row to open the file as a **floating card** over the view. The card is:
 
 - Movable — drag the title bar
-- Resizable — drag the bottom-right corner
-- Semi-transparent background so the 3D scene shows through
+- Resizable — drag the bottom-right corner, or use its maximise button
+- Semi-transparent, so the 3D scene shows through
 
-Multiple items can be open simultaneously; each new card opens at a slightly offset position so they don't stack directly on top of each other.
+Several items can be open at once; each new card opens a little offset so they don't stack directly on top of each other.
 
 ## GIFs and movies
 
-GIFs always start from frame 0 when opened or re-opened. Movies (MOV) open in the browser's native video player.
+GIFs always start from frame 0 when opened or re-opened. Movies (MOV, MP4) start playing at once, muted and on loop, with the browser's video controls.
 
-## Closing a card
+## Closing cards
 
-Click the **×** in the card's title bar. This closes the floating card only — the file remains in the Library and on disk.
+Click the **×** in a card's title bar, or **Close all** in the tab. This closes the floating cards only — the files stay in the Library and on disk.
 
 ## Deleting files
 

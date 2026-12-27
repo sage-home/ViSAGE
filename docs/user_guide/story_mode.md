@@ -12,11 +12,19 @@ HUD gives Previous / Play / Pause / Next and a scene selector; **Exit Story
 Mode** restores the state you were in before. **Capture thumbnails**
 screenshots every scene for the scene-menu grid.
 
+![The Presentation Template's title scene, with the playback HUD at the bottom right.](../images/story_scene.jpg)
+*The Presentation Template's title scene, with the playback HUD at the bottom right.*
+
+
+![The Story Mode menu over the Presentation Template's title scene.](../images/story_menu.jpg)
+*The Story Mode menu over the Presentation Template's title scene.*
+
 Stories are JSON files discovered from two places:
 
 1. `sage_stories/` in the directory you launched `visage` from — your own
    stories live here.
-2. The examples bundled with the package (`visage/examples/`).
+2. The examples bundled with the package (`visage/examples/`): **Example
+   Tour** and **Presentation Template**.
 
 A story in `sage_stories/` overrides a bundled one with the same title.
 Malformed files are skipped silently, so if a story doesn't appear in the
@@ -34,11 +42,13 @@ visage --par run.par --render my_story.json --render-out talk.mp4 \
 ```
 
 or, while a story is open, with **Render movie** in the Story Mode dropdown
-(saved in `sage_outputs/`; the card's **Stop** ends it and leaves no file).
+(saved as `sage_outputs/<story>_<time>.mp4`; the card's **Stop** ends it and
+leaves no file).
 
 For one picture of each scene instead (for slides and figures), add
 `--render-stills` (PNGs in `<story>_stills/`, or the folder
-`--render-out` names), or use **Render stills** in the dropdown. Each
+`--render-out` names), or use **Render stills** in the dropdown (PNGs in
+`sage_outputs/<story>_<time>/`). Each
 still is the scene as it stands once staged, with its text.
 
 The story plays exactly as Story Mode plays it, but one frame at a time:

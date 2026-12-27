@@ -1,8 +1,11 @@
 # Lightcone Mode
 
-Lightcone Mode opens a [LightSAGE](https://github.com/sage-home/sage-lightcone) `cli_lightcone` HDF5 output — a flat catalogue of galaxies spanning a range of redshifts along an observer's line of sight — in the **exact same Explore UI** as a SAGE box: same toolbar, navigation panel (every colour-by mode), info panel, and gaussian-splat rendering.
+Lightcone Mode opens a [LightSAGE](https://github.com/MBradley1985/LightSAGE) `cli_lightcone` HDF5 output — a flat catalogue of galaxies spanning a range of redshifts along an observer's line of sight — in the **exact same Explore UI** as a SAGE box: same toolbar, navigation panel (every colour-by mode), info panel, and gaussian-splat rendering.
 
 See [Launch Mode → Setting up a run](launch_mode.md#setting-up-a-run) for how to build a lightcone from a SAGE26 model.
+
+![An SDSS-like cone from micro-Uchuu, opened with --lightcone.](../images/lightcone_view.jpg)
+*An SDSS-like cone from micro-Uchuu, opened with --lightcone.*
 
 ## Opening a lightcone
 
@@ -10,7 +13,7 @@ See [Launch Mode → Setting up a run](launch_mode.md#setting-up-a-run) for how 
 visage --lightcone /path/to/lightcone.h5
 ```
 
-Or, in Launch Mode, click **Open in Lightcone view** when a build finishes, or pick it under LightSAGE's **Load existing** or the home page's **Load a previous model**. Or pick it from the **Session Models** list (see below) if you've opened it before. The page shows **Opening …** and reloads itself when ViSAGE is ready.
+Or, in Launch Mode, click **Open in Lightcone view** when a build finishes, or pick it under LightSAGE's **Load existing** or the home page's **Load a previous model**. Or pick it from the **Session models** list (see below) if you've opened it before. The page shows **Opening …** and reloads itself when ViSAGE is ready.
 
 ## What gets loaded
 
@@ -39,7 +42,10 @@ SAGE26's `Mag_*`. Without SAGE26's SED there are no magnitudes, spectra or
 mock images, and the tab says why.
 
 If the lightcone was built with photometry (see
-[Launch Mode → Setting up a run](launch_mode.md#setting-up-a-run)), Lightcone Mode adds a **Photometry** tab — a false-colour **image builder**.
+[Launch Mode → Setting up a run](launch_mode.md#setting-up-a-run)), the
+**Photometry** tab has three views, chosen by the buttons at its top:
+**Photometry** (a false-colour **image builder**, and the spectrum below it),
+**Image** (mock images) and **Survey** (survey catalogues).
 
 Photometry is its **own independent layer**, separate from the galaxies, with
 its own **Visible** checkbox and **Opacity** slider. It's hidden by default;
@@ -50,7 +56,7 @@ tab) to overlay both, or keep them off for the photometry image on its own.
 Galaxies with no flux in the stacked filters are simply not drawn.
 
 When shown, it draws the galaxies as Rvir-sized gaussian splats painted from a
-**stack** of the filters you tick in the **Filters** dropdown. Filters are
+**stack** of the filters you tick in the **Bands** list. Filters are
 named by survey ("SDSS g", "2MASS Ks", "IRAC 3.6 µm") and listed blue to red,
 observed frame first; SDSS r is the default. Each filter is
 tinted a representative colour — UV/`u` violet, `g` green, `r`/`i`/`z` and the
@@ -60,34 +66,39 @@ false-colour composite. Tick one filter for a single-band image, or several to
 build a multi-band colour image; **mass-to-light** (`M*/L`) entries can be
 stacked the same way. A colour-swatch legend shows the current stack.
 
-The Photometry tab only appears for lightcones that actually carry SED data
-(otherwise it shows a short note explaining how to produce it).
+![The Photometry view with SDSS g, r and i stacked, and their legend.](../images/lightcone_photometry.jpg)
+*The Photometry view with SDSS g, r and i stacked, and their legend.*
+
+On a cone without SAGE26's SED the tab shows a short note on how to make one.
 
 ### Mock images
 
-**Create mock image** (under **Image** in the Photometry tab) makes a survey image of the sky
-around the selected galaxy, or the cone's brightest galaxy if none is
-selected: what any of the LightSAGE surveys would record. Only surveys whose filters the cone has are offered. Choose the
-field (½′ to 30′, kept under 2400 pixels a side) and whether to add the
-survey's sky noise. Each galaxy is drawn as its disk and bulge at its own size,
-inclination and colours, blurred by the survey's seeing on its pixel grid. The
-image opens in a Library card and is saved in the session folder as a PNG and
-a FITS file (one band per extension, in nanomaggies, with a WCS). Only the
-cone's own galaxies are on the sky, so a shallow cone looks sparser than the
-real sky. **Galaxies beyond this cone** adds those from a deeper cone in a
-neighbouring folder, with the same bands, built from the same box. There are
-no stars: SAGE26 doesn't make them. The method and survey numbers are in
+The **Image** view makes a survey image of the sky around the selected
+galaxy, or the cone's brightest galaxy if none is selected: what one of the
+LightSAGE surveys would record. Each galaxy is drawn as its disk and bulge at
+its own size, inclination and colours, blurred by the survey's seeing on its
+pixel grid. The controls:
+
+| Control | What it does |
+|---|---|
+| **Survey** | Which survey. Only surveys whose filters the cone has are offered |
+| **Field** | ½′ to 30′ a side (5′ by default), kept under 2400 pixels a side |
+| **Add sky noise** | The survey's sky noise (on) |
+| **Background galaxies** | Adds the galaxies of a deeper cone beside this one, from the same box with the same bands (none by default). Only the cone's own galaxies are on the sky otherwise, so a shallow cone looks sparser than the real sky |
+| **Random patch of sky** | Centres the image on a random point of the cone's sky instead of a galaxy, a new one each time |
+| **Subtract sky brightness** | Sets the sky to black (on) |
+| **Add real stars** | Adds real Milky Way stars (off): SAGE26 doesn't make stars |
+| **Add intracluster stars** | SAGE26's intracluster stars (shown when the cone has them) |
+| **Image format** | PNG, JPEG or PDF |
+
+**Create mock image** makes it. The image opens in a Library card and is
+saved in the session folder in the chosen format and as a FITS file (one
+band per extension, in nanomaggies, with a WCS); a PDF also gets a PNG for
+the Library. The method and survey numbers are in
 [Lightcone photometry → Mock images](../physics/photometry.md#mock-images).
 
-**HD galaxies** (a checkbox under the field size) draws galaxies big enough on the sky to show structure from
-their [HD models](hd_mode.md#in-a-lightcone) instead of smooth profiles: the
-selected galaxy and up to 12 more, the brightest at least a PSF across. Each is
-seen from the observer at its angular size, with HD's three colour channels
-scaled to the galaxy's own magnitude in each of the survey's three bands, then
-blurred and given noise as the rest. Optical surveys
-only (SDSS, DES, Pan-STARRS1, LSST): HD's colours are optical. HD sizes follow
-the observed size–mass relation (Shen et al. 2003), so an HD galaxy can look
-smaller than the same galaxy's profile, which uses SAGE's disk radius.
+![An SDSS (gri) mock image of the selected galaxy, opened as a card.](../images/lightcone_mock.jpg)
+*An SDSS (gri) mock image of the selected galaxy, opened as a card.*
 
 ### Spectra
 
@@ -105,6 +116,10 @@ shows what is being done and how far it has got, with a Cancel button. The
 spectrum takes a moment. Spectra are made in a separate worker process, so
 the viewer stays responsive while one builds. The cone needs SAGE26's spectra
 (`MentariOutput 2`) and the run's scale-factor list on disk.
+
+![A massive cone galaxy in HD, with jets and halo gas, beside the spectrum Make spectrum opened.](../images/lightcone_spectra.jpg)
+*A massive cone galaxy in HD, with jets and halo gas, beside the spectrum Make spectrum opened.*
+
 
 In a box, the Photometry tab's spectrum is SAGE26's as it wrote it: rest
 frame, at 10 pc, with its `Mag_*` marked.
@@ -124,7 +139,7 @@ as if gazing out into the lightcone.
 ## Session models
 
 The Launch-Mode dropdown (SAGE-logo button, top-left of the toolbar) lists
-every box and lightcone opened so far this session under **Session Models**,
+every box and lightcone opened so far this session under **Session models**,
 with a box or telescope icon marking the kind and the currently active one
 highlighted. Click any entry to jump straight back to it — a quick relaunch
 on the same port — so loading a SAGE box after a lightcone (or vice versa)
@@ -138,13 +153,16 @@ A lightcone has no periodic box and isn't tied to a single SAGE parameter
 file, so a few Explore-mode features that assume a box don't apply:
 
 - Multi-model overlay / side-by-side comparison (a lightcone is always the sole loaded model)
+- Tracking (the Track tab isn't shown)
 - The `.par`-derived cosmology display (cosmology is read from the lightcone's copied SAGE header instead)
 
 ## Survey catalogues
 
 The **Survey** view in the Photometry tab selects the galaxies a real survey
-would from the cone, and exports them as FITS or CSV with Petrosian and fibre
-magnitudes in every band with disk and bulge photometry. `python -m
+would from the cone: choose the **Selection** (SDSS Main Galaxy Sample or
+GAMA II) and the **Catalogue format** (FITS or CSV), then **Export
+catalogue**. The catalogue has Petrosian and fibre magnitudes in every band
+with disk and bulge photometry. `python -m
 visage.sed.survey` does the same from the command line. A cone that stops short
 of a survey's depth gives a lower limit on its counts: GAMA needs z ≈ 0.5.
 
@@ -158,7 +176,7 @@ cone's true haloes.
 python -m visage.sed.spectroscopy --input cone.h5 --survey sdss_main --output spectra.fits
 ```
 
-**Make fibre spectra** in the Survey view runs the same thing in its own process.
+**Make fibre spectra** in the Survey view (shown for the SDSS Main selection) runs the same thing in its own process.
 This writes SDSS Main fibre spectra and what's measured from them. The first
 extension is the catalogue; `FLUX`, `LOGLAM` and `SIGMA` hold the spectra. About
 2,000 galaxies take under a minute. The spectra carry the HII regions' emission

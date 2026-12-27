@@ -6,7 +6,7 @@
 - Snapshots: 64 (z ≈ 127 → 0)
 - Tree format: lhalo_binary (`trees_063.0` – `trees_063.7`)
 - Scale factor file: `millennium.a_list`
-- SAGE output: `model_0.hdf5` with groups `Snap_0` – `Snap_63`
+- SAGE output: `model_0.hdf5` (one file per MPI rank: `model_0.hdf5`, `model_1.hdf5`, …) with groups `Snap_0` – `Snap_63`
 
 Launch:
 
@@ -16,9 +16,9 @@ visage --par input/millennium.par
 
 ## microUchuu
 
-- Box size: 96 h⁻¹ Mpc
+- Box size: 100 h⁻¹ Mpc
 - Snapshots: 50 (z ≈ 13.9 → 0)
-- Tree format: lhalo_binary (`tree_0_0_0.dat`)
+- Tree format: consistent_trees_ascii (`tree_0_0_0.dat`)
 - Scale factor file: `Uchuu100_scalefactor.txt`
 
 Launch:
@@ -29,7 +29,7 @@ visage --par input/microuchuu.par
 
 ## LightSAGE lightcone output
 
-A [LightSAGE](https://github.com/sage-home/sage-lightcone) `cli_lightcone` run produces a single flat HDF5 file — no periodic box, no per-snapshot groups, one array per field at the root:
+A [LightSAGE](https://github.com/MBradley1985/LightSAGE) `cli_lightcone` run produces a single flat HDF5 file — no periodic box, no per-snapshot groups, one array per field at the root:
 
 - Pass-through SAGE fields keep their original CamelCase names — `Posx`/`Posy`/`Posz`, `StellarMass`, `SnapNum`, `Type`, `Mvir`, `Rvir`, `SfrDisk`/`SfrBulge`, …
 - Computed fields are lowercase — `ra`, `dec`, `distance`, `redshift_cosmological`, `redshift_observed`, `sfr`

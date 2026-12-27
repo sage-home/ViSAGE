@@ -7,15 +7,18 @@ models, LightSAGE lightcones and DarkSAGE and DustySAGE runs.
 
 ## Choosing the galaxies
 
-The tab runs in steps: choose plots, choose galaxies, set the look, make.
+The tab runs in steps: 1 **Choose plots**, 2 **Choose galaxies**, 3 **Options**, then **Make plot** (or **Make N plots**).
 
-- **Galaxies:** the whole box or lightcone, the active region on the
-  Regions tab, or the selected galaxy's group.
+![Two local plots made from the whole box; each opens as a card over the view.](../images/plotting.jpg)
+*Two local plots made from the whole box; each opens as a card over the view.*
+
+- **Galaxies:** **Whole box** (or **Whole lightcone**), **Region from
+  Regions tab**, or **Group of selected galaxy**.
 - **Use the Filters tab:** applies the Filters tab and the
   Environment checkboxes in the Structure tab as well, so a plot shows what
-  the viewer shows.
-- **Local z** (lightcones): the redshift slice for the Local and Observed
-  plots.
+  the viewer shows. It is on by default.
+- **Local z from** / **to** (lightcones): the redshift range for the Local
+  and Observed plots.
 
 Mass functions are per Mpc³, using the volume of the box, sphere, region or
 cone. A filter picks a population in the same volume. A group has no
@@ -32,9 +35,10 @@ A group doesn't exist across snapshots, so they are unavailable for a group.
 - **History:** by redshift. In a lightcone, galaxies are grouped by the
   snapshot they were drawn from, and a shallow cone's redshift bins are
   fitted to its own range.
-- **Observed** (lightcones with photometry): redshift distribution, number
-  counts, colour-magnitude and colour-colour diagrams, luminosity functions,
-  BPT and dust attenuation.
+- **Observed** (runs with photometry): colour-magnitude and colour-colour
+  diagrams; with a lightcone also redshift distribution, number counts,
+  rest-frame and H-alpha luminosity functions, BPT, HI Tully-Fisher and
+  dust attenuation.
 
 Plots a model has no fields for are greyed out.
 
@@ -42,9 +46,11 @@ Runs with `DustySAGEMode` and `DarkSAGEMode` add **Dust** and **Disks** sections
 
 ## Options
 
-Median and 1σ or each galaxy, colour by a property, log or linear axes, axis
-limits, a dark background. Save as PNG, PDF, JPEG or SVG; a PNG is always
-kept, to show. Observations are always markers, in their own legend.
+Plots show the median and 1σ; **Show each galaxy as a point** plots every
+galaxy instead, with **Colour by** a property. **Axes** sets each axis to
+log or linear and its limits. **Dark mode** (on by default) gives a dark
+background. Save as PNG, PDF, JPEG or SVG; a PNG is always
+kept, to show, and the Library lists the PNG (not PDF or SVG). Observations are always markers, in their own legend.
 
 **Grid of the plots** also makes one figure of every plot made, each shown
 whole, as near square as it fits and no more than four across, saved as

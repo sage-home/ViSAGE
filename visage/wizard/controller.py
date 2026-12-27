@@ -1934,9 +1934,19 @@ class WizardController(
         badge, ok = self._badge(mode)
         chips.append({"text": badge, "ok": ok})
         if mode in ("sage26", "mimic") or mode in FAMILY:
-            chips.append({"text": f"{st['n']} models", "ok": st["n"] > 0})
+            chips.append(
+                {
+                    "text": f"{st['n']} model{'' if st['n'] == 1 else 's'}",
+                    "ok": st["n"] > 0,
+                }
+            )
         elif mode == "sagelightcone":
-            chips.append({"text": f"{st['n']} lightcones", "ok": st["n"] > 0})
+            chips.append(
+                {
+                    "text": f"{st['n']} lightcone{'' if st['n'] == 1 else 's'}",
+                    "ok": st["n"] > 0,
+                }
+            )
         elif mode == "converter":
             from visage.wizard.converter import formats
 

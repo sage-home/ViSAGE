@@ -4,6 +4,9 @@ HD replaces the selected galaxy's splat with a detailed 3D model built from its 
 
 Select a galaxy (double-click it), then press **HD**. The top bar's **HD** turns on HD with its halo gas; the selection card has **HD** and **Gas** as separate buttons. Press **HD** again, or **Esc**, to go back: to Isolate if you were in Isolate, otherwise to the normal view, framed as **Go** frames it.
 
+![A Milky Way analogue in HD, with its card in Galaxy context.](../images/hd_galaxy.jpg)
+*A Milky Way analogue in HD, with its card in Galaxy context.*
+
 ## What is drawn
 
 Each galaxy's model follows from its own catalogue row:
@@ -44,7 +47,7 @@ In **Halo + group** context, HD draws every member of the FOF group at its own p
 
 In **Galaxy** context HD draws the selected galaxy alone, at its true size and its own exposure. Its group still shapes it: a satellite keeps its jellyfish tail, and a close companion still raises tidal features, though the companion isn't drawn.
 
-A big group or cluster has its 100 most massive members drawn as models (the 4 most massive in full detail) and the rest as soft glows. **Go** on a glow (from the card's member list, a double-click or the browsing keys) builds that galaxy on its own and adds it to the scene. The galaxy you selected is always a model. The card tags each member **HD**, **glow** or **HD extra**.
+A big group or cluster has its most massive members drawn as models and the rest as soft glows. How many are models (up to 100) and how detailed they are comes from [Quality and memory](#quality-and-memory); every model in a view is built at one quality. Singles, pairs and triplets are always built in full detail. **Go** on a glow (from the card's member list, a double-click or the browsing keys) builds that galaxy on its own and adds it to the scene. The galaxy you selected is always a model. The card tags each member **HD**, **glow** or **HD extra**.
 
 Inside HD, double-click picks among the galaxies HD draws; under the cursor, the most massive one wins. **Go** on the card flies to that galaxy without leaving HD.
 
@@ -52,7 +55,7 @@ Inside HD, double-click picks among the galaxies HD draws; under the cursor, the
 
 The card lists every member of the selected galaxy's group (scroll for the rest). In **Halo + group** context it also describes the group:
 
-- **Type:** a **Cluster** (host halo from 10¹⁴ M☉; Kravtsov & Borgani 2012); otherwise a **Group** (with its membership bin), **Close pair** or **Field** galaxy by how many members have at least 10⁹ M☉ of stars, as Van Kempen et al. (2024) classify them (see [Environment filter](navigation.md#environment-filter-and-find)).
+- **Type:** a **Cluster** (host halo from 10¹⁴ M☉; Kravtsov & Borgani 2012); otherwise a **Group** (at least 3 members with 10⁹ M☉ of stars, with its membership bin), a **Close pair** (two such galaxies within 50 h⁻¹ kpc on the sky and 500 km/s along the line of sight) or a **Field** galaxy, as Van Kempen et al. (2024) classify them (see [Environment filter](navigation.md#environment-filter-and-find)).
 - the host halo's Mvir and Rvir, the members (and how many have M* ≥ 10⁹ M☉), their velocity dispersion along one axis, total stellar mass, the gap in stellar mass between the two most massive (and in a lightcone with photometry, the r-band gap Δm₁₂, a **fossil** group from 2 mag; Jones et al. 2003), the share quenched (sSFR < 10⁻¹¹ yr⁻¹; Weinmann et al. 2006), the intracluster light and the hot gas.
 
 ## In a lightcone
@@ -69,6 +72,10 @@ The card shows its redshift, distance, apparent and absolute r magnitude, rest-f
 ## Components
 
 In **Galaxy** context, the card's **?** (Components) button, next to the nearest-galaxy button, puts a numbered marker on each part of the HD galaxy and lists them in a key along the bottom of the view. Only what the galaxy has, from its SAGE26 properties, is marked:
+
+![Components on: numbered markers on the galaxy and their key along the bottom.](../images/hd_components.jpg)
+*Components on: numbered markers on the galaxy and their key along the bottom.*
+
 
 | Category | Parts |
 |---|---|
@@ -114,11 +121,34 @@ The CPU side of a build runs in background worker processes. A card shows the pr
 To keep it quick:
 
 - the worker processes are started, and the shaders compiled, a few seconds after ViSAGE opens;
-- recent builds are kept in memory (a tenth of the machine's RAM, between 0.5 and 3 GB), so turning HD off and on again, or going back to a group you just viewed, is immediate;
+- recent builds are kept in memory (a fifth of HD's memory limit, below), so turning HD off and on again, or going back to a group you just viewed, is immediate;
 - a moment after you select a galaxy, its HD is built quietly in the background, so pressing **HD** is usually immediate;
 - while HD is on, the same galaxy is built at the previous and next snapshots, so stepping through time in HD doesn't wait for a build.
 
 Changing snapshot rebuilds HD for the same galaxy (found again by its GalaxyIndex), keeping your view of it, once the slider settles: you can step a galaxy through time in HD. If it isn't in the new snapshot (not formed yet, or merged), HD switches off and says so. Playback, and changing model or box, leave HD.
+
+## Quality and memory
+
+The toolbar's cog (**Settings**) opens **HD quality and memory**. All of HD
+(its setup, the recent builds and the galaxies on screen) stays within the
+memory limit set here, and never above 4 GB.
+
+| Preset | Best quality | Memory limit | HD galaxies in one view | Render |
+|---|---|---|---|---|
+| **Low** | Light | 1 GB | 30 | Standard |
+| **Medium** (default) | Medium | 1.75 GB | 60 | Standard |
+| **High** | Full | 2.5 GB | 100 | Retina |
+| **Crazy** | Full | 2.9 GB | 100 | Retina |
+
+**Custom** sets each of these yourself. **Render resolution (Retina
+screens)**: **Standard** draws a quarter of the pixels on a Retina screen,
+about 2–4 times the frame rate; **Retina** draws every screen pixel. The
+dialog says what the settings give on this machine. Quality and memory apply
+from the next HD build, render resolution at once. The settings are kept in
+`~/.visage/hd_settings.json`.
+
+![Settings: HD quality and memory.](../images/hd_settings.jpg)
+*Settings: HD quality and memory.*
 
 ## GPU requirement
 

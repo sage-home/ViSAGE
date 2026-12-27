@@ -171,7 +171,7 @@ def selection_card(server) -> None:
                 size="small",
                 variant="tonal",
                 click=ctrl.sel_go,
-                title="Fly to it (10 h^-1 Mpc; in HD, to it in close-up)",
+                title="Fly to it (3 h^-1 Mpc; in HD, to it in close-up)",
                 classes="sage-main",
             )
             v3.VBtn(

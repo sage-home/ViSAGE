@@ -80,8 +80,7 @@ delta from the previous one).
   "layers":  { /* all LAYER_KEYS + cbar keys */ },
   "filters": { /* all FILTER_KEYS */ },
   "environment": {
-    "cluster": true, "field": false, "group": true,
-    "isolated": false, "pairs": false
+    "cluster": true, "field": false, "group": true, "pairs": false
   },
 
   // ── Focus + target ─────────────────────────────────────────
@@ -197,8 +196,8 @@ the panel is shown.
 
 `scene.chrome.hide_panel` collapses the right navigation panel for a clean,
 full-bleed presentation view (bound to `state.panels_hidden` via `v-show` on the
-panel). This is a **Story Mode scene option only** — there is no general-use
-toggle button; in normal use the panel is always shown. The panel is a fixed
+panel). This is a **Story Mode scene option only**; in normal use the panel
+opens and closes from its tab on the icon rail. The panel is a fixed
 300px flex child, so hiding it widens the VTK canvas to full width (the box
 re-centres for presentation). Exiting Story Mode restores its pre-story
 visibility.
@@ -229,28 +228,29 @@ captured/restored with the `box_profile` save/load pattern.
 | Group | Keys |
 |---|---|
 | **Context** | `snap_num` (model handled at story/scene level) |
-| **Layers** (8) | `halos_visible`, `galaxies_visible`, `halo_opacity`, `galaxy_opacity`, `halo_color_mode`, `halo_colormap`, `galaxy_color_mode`, `galaxy_colormap` |
-| **Colourbars** (6) | `gal_cbar_min`, `gal_cbar_max`, `gal_cbar_style`, `halo_cbar_min`, `halo_cbar_max`, `halo_cbar_style` |
-| **Filters** (43) | 7 × `filter_halo_*` + 36 × `filter_gal_*` — from the canonical list below |
-| **Environment** (5) | `env_show_cluster`, `env_show_field`, `env_show_group`, `env_show_isolated`, `env_show_pairs` |
+| **Layers** (12) | `halos_visible`, `galaxies_visible`, `halo_opacity`, `galaxy_opacity`, `halo_color_mode`, `halo_colormap`, `halo_cmap_reverse`, `galaxy_color_mode`, `galaxy_colormap`, `galaxy_cmap_reverse`, `galaxy_glow`, `galaxy_glow_strength` |
+| **Filters** (45) | 7 × `filter_halo_*` + 38 × `filter_gal_*` — from the canonical list below |
+| **Environment** (4) | `env_show_cluster`, `env_show_field`, `env_show_group`, `env_show_pairs` |
+
+Colourbar readouts are not captured: they are recomputed from the colormap
+and colour-by mode when a scene is applied (`visage/story/keys.py`).
 
 #### Canonical filter-key list
 
-These are the filter keys actually bound in `navigation_panel.py`. The build
-must define this list **once** as the single source of truth; the existing
-`box_profile.FILTER_KEYS` has drifted (it lists `filter_gal_h2` /
-`filter_gal_h1gas`, which are no longer bound) and should be re-pointed at the
-canonical list rather than duplicated.
+`visage/scene/box_profile.py`'s `FILTER_KEYS` is the single list; the
+Filters tab's dials (`visage/utils/dials.py`) and Story Mode
+(`visage/story/keys.py`) both use it.
 
 ```
 # Halo (7)
 filter_halo_mvir  filter_halo_rvir  filter_halo_vvir  filter_halo_len
 filter_halo_vmax  filter_halo_conc  filter_halo_spin
 
-# Galaxy (36)
+# Galaxy (38)
 filter_gal_smass     filter_gal_sfr        filter_gal_ssfr      filter_gal_coldgas
 filter_gal_bulge     filter_gal_bt         filter_gal_bhmass    filter_gal_ics
-filter_gal_cgmgas    filter_gal_hotgas     filter_gal_ejected   filter_gal_outflow
+filter_gal_h2        filter_gal_cgmgas     filter_gal_hotgas    filter_gal_h1gas
+filter_gal_ejected   filter_gal_outflow
 filter_gal_massload  filter_gal_cooling    filter_gal_heating   filter_gal_diskrad
 filter_gal_bulgerad  filter_gal_mb_mass    filter_gal_mb_rad    filter_gal_ib_mass
 filter_gal_ib_rad    filter_gal_sfr_bulge  filter_gal_sfr_disk  filter_gal_sfr_blg_z
@@ -289,10 +289,9 @@ A scene's `target` is resolved at apply-time, in order:
 3. Otherwise → render the `focus` sphere/box geometry only, no object highlight.
 
 This makes scenes exact on the author's data while surviving data re-runs and
-version bumps. Note: `GalaxyIndex` is unique *per snapshot* only — following the
-*same* galaxy across snapshots needs merger-tree traversal, which the current
-source does not implement (`merger_tree_reader.py` exists only under `build/`).
-Cross-time object tracking is therefore out of scope for the MVP.
+version bumps. Story targets are resolved per scene; following a galaxy
+through the snapshots is done outside Story Mode, by the selection (which
+keeps its galaxy across snapshots) and the Track panel.
 
 ## Motion
 
@@ -332,16 +331,16 @@ the first frame.
 Reuses the `box_profile.py` pattern (a key whitelist plus `save_profile(state)`
 / `load_profile(state, profile)`):
 
-- `STORY_SCENE_KEYS` = layer keys + cbar keys + canonical filter keys + env
-  keys. Camera / focus / target are handled separately (they are
+- `STORY_STATE_KEYS` (`visage/story/keys.py`) = layer keys + filter keys +
+  env keys. Camera / focus / target are handled separately (they are
   scene/plotter objects, not flat state).
 - **Capture scene** (authoring button, designed but not implemented — stories
   are currently authored by editing the JSON directly) → would read
-  `STORY_SCENE_KEYS` + the current camera pose + current focus geometry →
+  `STORY_STATE_KEYS` + the current camera pose + current focus geometry →
   append a scene dict → write JSON.
 - **Enter Story Mode** → `save_profile()` of the user's current state is
   stashed for restore on exit.
-- **Apply scene** → `load_profile`-style write of `STORY_SCENE_KEYS`,
+- **Apply scene** → `load_profile`-style write of `STORY_STATE_KEYS`,
   `_smooth_move` the camera, reconstruct focus via `scene.set_focus_sphere` /
   `set_focus_box`, resolve + highlight target.
 
@@ -352,10 +351,13 @@ Reuses the `box_profile.py` pattern (a key whitelist plus `save_profile(state)`
   Explore Mode menus).
 - A **HUD overlay** while a story is active: Previous / Play / Pause / Next,
   scene title + markdown caption, and progress ("Scene 3 / 12").
-- A **Capture scene** authoring affordance for building stories in-app.
+- A **Capture scene** authoring affordance for building stories in-app
+  (designed, not built).
+- In the Story Mode menu as shipped: **Render movie** and **Render stills**
+  (the story as an MP4, or one PNG per scene, frame by frame; also
+  `visage --render`), **Capture thumbnails** and **Exit Story Mode**.
 
 ## Build-time obligations
 
-1. Define the canonical filter-key list once; re-point `box_profile.FILTER_KEYS`
-   at it to end the drift.
+1. Keep `box_profile.FILTER_KEYS` the one filter-key list.
 2. Capture camera / focus / target outside the flat-state whitelist.

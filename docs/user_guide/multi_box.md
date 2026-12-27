@@ -1,39 +1,41 @@
 # Multi-Box Comparison
 
-ViSAGE can display two or more SAGE models side-by-side in a single viewport, each rendered as an independent simulation box.
+ViSAGE can display two or more SAGE models side by side in a single view, each rendered as an independent simulation box.
 
 ## Loading a second box
 
-Open the Launch menu (top-left) and click **+SBS** next to any model in the Models section. The new box appears immediately to the right of the existing one. Repeat to add more boxes (up to four is practical).
+Open the ViSAGE menu (the logo, top left). Under **Side by side**, click a model (shown as "⊞ name"). The menu lists the other `.par` files found next to yours (or in `--par-dir`). The new box appears to the right of the existing one, along +x with a small gap. Repeat to add more boxes (up to four is practical). From the command line, `--side-by-side NAME` does the same.
 
 ## The box strip
 
-When more than one box is loaded, a **box strip** appears at the bottom of the viewport. Each box is shown as a labelled chip:
+When more than one box is loaded, a **box strip** appears at the bottom of the view. Each box is shown as a chip with its name and snapshot:
 
 | Element | Meaning |
 |---|---|
-| Green label | The currently **active** box — all right-panel controls target this box |
-| White label | Idle box — renders independently but is not the control target |
-| **CLR** button | Reset that box to its defaults (snapshot, filters, colormaps) without affecting others |
+| Cyan chip | The **active** box — all panel controls target this box |
+| Grey chip | Idle box — renders independently but is not the control target |
+| **CLR** button | On each added box: reset that box to its defaults (last snapshot, filters, colours) without affecting others |
 
-Click any chip to switch the active box.
+Click a chip, or click inside a box in the view, to make it active.
 
 ## Per-box independence
 
 Each box has its own:
 
-- Current snapshot (use the snapshot slider or Play to advance only the active box)
+- Current snapshot
 - Filter settings (stellar mass, Mvir, sSFR, …)
-- Colourmap and colour-by mode
-- Layer visibility and opacity
-- Camera-focus region
+- Colour by mode, colormap and Reverse
+- Layer visibility
 
 ## Shared state
 
 - All boxes share a single camera — panning and zooming applies to all.
-- Rotation (`CW` / `CCW`) is **disabled** in multi-box mode.
-- The `Halo Mvir` colour mode is locked to Viridis; the colormap selector is greyed out when Mvir is selected.
+- The Record tab's **Rotate** menu is greyed out with more than one box.
 
 ## Removing a box
 
-In the Launch menu, click the **×** next to a loaded model to unload it.
+In the ViSAGE menu, under **Side by side**, click the loaded model again ("✓ name") to remove it.
+
+## Overlays
+
+**Overlays**, in the same menu, draws another compatible model in the same box instead of beside it ("+ name" to add, "✓ name" to remove).

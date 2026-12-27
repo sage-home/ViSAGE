@@ -6,6 +6,9 @@ Halo data is read from the same merger tree files SAGE26 consumes at runtime, in
 
 - **lhalo_binary** (`TreeName.N`, e.g. `trees_063.0`) — the packed C struct described below.
 - **lhalo_hdf5** (`TreeName.N.hdf5`) — one HDF5 group per tree (`Tree0`, `Tree1`, …), each holding the halo properties as separate datasets.
+- **gadget4_hdf5** — Gadget-4's merger trees, every halo in one flat `TreeHalos` group, read as SAGE26 reads them (mass from `Group_M_Crit200`, positions from `SubhaloPos`).
+
+A run on consistent-trees ASCII shows haloes from the converted lhalo_binary set kept beside the ASCII file.
 
 ## Fields loaded by ViSAGE
 
@@ -56,6 +59,6 @@ HaloStruct[nhalos_total]
 
 ## Parallel loading
 
-ViSAGE reads the N lhalo_binary tree files in parallel (joblib). For miniMillennium with 8 files and 8 CPUs, all files load simultaneously.
+ViSAGE reads the N lhalo_binary tree files in parallel threads (file reads release Python's lock, so they run side by side). For miniMillennium with 8 files and 8 CPUs, all files load simultaneously.
 
 HDF5 trees are handled differently: h5py serialises the per-tree reads, so parallelising them gains nothing (measured: threads no faster, processes ~4× slower). Instead each file is scanned **once** into an in-memory index of every snapshot, and each snapshot is then served from it. For The300 — 152k trees, 5.5M host haloes — that scan takes ~40 s on first load, after which every snapshot resolves in milliseconds, and preloading all 129 snapshots costs no further I/O.

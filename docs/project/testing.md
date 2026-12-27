@@ -1,11 +1,14 @@
 # Testing each mode
 
-ViSAGE is used in three modes, fed by one pipeline:
+ViSAGE is used in three modes, and one pipeline feeds them:
 
 - **Normal mode:** ViSAGE on one machine, in a browser.
 - **HPC mode:** ViSAGE inside a Slurm job, or opened on a cluster, where its HPC start page comes first.
 - **Script mode:** `visage-hpc.sh` on a login node, which writes and submits Slurm jobs without a display.
 - **The pipeline:** merger trees → SAGE26 → LightSAGE → photometry → ViSAGE.
+
+The ordinary test suite runs with plain `pytest` (or `pytest -n auto` to use every core; pytest-xdist comes with the `dev` extra).
+The end-to-end tests below are skipped unless you opt in.
 
 Each mode has an automated end-to-end test and a short checklist to run by hand.
 The automated tests are opt-in, because they start ViSAGE, a browser, SAGE26 or a Python environment.
@@ -102,6 +105,6 @@ Check what changed before committing the new reference.
 - [ ] SAGE26 with MPI (`mpirun -np 4 ./sage run.par`), into a fresh output folder.
 - [ ] `visage --prepare --par run.par`: the summary line shows the cores busy.
 - [ ] On a cluster, the prepare job's report (`seff <jobid>`) shows no under-used resource: CPU 75% or more, memory requested about 1.25 times the peak, time about 60% used (the OzSTAR guide).
-- [ ] Open the run: the info panel's pipeline manifest lists every stage, with no warnings.
+- [ ] Open the run: **About this run** (Structure tab) lists every stage, with no warnings.
 - [ ] Make a cone and its photometry; `visage --validate` writes the report.
 - [ ] Screenshots and exports carry the manifest.
